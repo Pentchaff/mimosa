@@ -55,7 +55,18 @@ with sync_playwright() as pw:
         assert "Merci" in el("#request").inner_text()
         assert "× 1" in el("#leaves").inner_text()
         check()
-        el("#actions button").tap()
+        assert el("#reaction").is_visible() and not el("#dish").is_visible()
+        assert el("#again").is_visible() != reduced
+        if not reduced:
+            page.evaluate("document.querySelector('#chefNod').getAnimations()[0].finish()")
+            el("#again").tap()
+            assert page.evaluate("document.querySelector('#chefNod').getAnimations()[0].playState === 'running'")
+            assert "× 1" in el("#leaves").inner_text()
+            el("#motion").tap()
+            assert not el("#again").is_visible()
+        assert el(".happy").evaluate("n=>getComputedStyle(n).opacity") == "1"
+        el("#actions button").first.tap()
+        assert not el("#reaction").is_visible()
         assert el("#ripe").is_visible()
         page.close()
         print(width, "OK")
