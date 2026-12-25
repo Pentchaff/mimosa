@@ -34,6 +34,8 @@ La première commande propose une récolte, la découpe, le dressage et le servi
 
 Contrôles réussis avec Node et Chromium (320, 375, 390, 430, 768 et 1 050 px), y compris indice, toucher, clavier, contrôle des collisions entre blocs et service unique. Texte agrandi vérifié à 320, 390 et 960 px. Reste à observer sur téléphone réel. Cette démo sans sauvegarde couvre une des huit recettes. L’inventaire persistant, le livre et l’intégration à la leçon restent à faire.
 
+**M06 · Réaction de Marcel · dcfe9ed.** Le basilic oscille plus lentement et sa chute est raccourcie. Au service, Marcel se penche sur le plat puis sourit et lève les pattes. « Revoir Marcel » relance uniquement la réaction. La pose finale reste visible en mode réduit. Tests du jardin réussis avec Node et Chromium sur les six largeurs ci-dessus, avec vérification du panier après relecture et contrôle visuel à 375 × 500 px.
+
 **Hors premier jalon.** Pas de catalogue massif, de restaurant complet, de nouvelle infrastructure payante, de monde 3D ni de conversation IA entièrement libre. Le prototype inclut une vente simple et une récompense décorative pour tester l’usage de la collection.
 
 ## Protocole de test avec Miho
