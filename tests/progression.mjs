@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createContext, runInContext} from 'node:vm'
+
+const script = readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
+const legacy = {done:[4],days:{'2025-01-01':21},cards:{2:['2025-01-02',1]},notes:{4:'テスト'},mistakes:[11],sound:true}
+const localStorage = {miho:JSON.stringify(legacy)}
+const plays = []
+const noop = ()=>{}
+function reload(){
+  const element = {style:{}, append:noop, scrollIntoView:noop, classList:{remove:noop},innerHTML:''}
+  const context = createContext({
+    localStorage, location:{protocol:'file:'}, window:{scrollTo:noop}, navigator:{},
+    setInterval:noop, setTimeout:noop, clearTimeout:noop, addEventListener:noop,
+    document:{querySelector:()=>element,querySelectorAll:()=>[],createElement:()=>element,body:element,addEventListener:noop},
+    Audio:class {pause(){} async play(){plays.push(this.src)}}
+  })
+  const run = code=>runInContext(code,context)
+  run(script)
+  return run
+}
+let run = reload()
+assert.deepEqual(JSON.parse(run('JSON.stringify(S)')),legacy)
+run("begin(0); Object.assign(daily,{steps:['intro','dictate'],k:1,seconds:605,attempts:{0:true}});save()")
+run = reload()
+run('resumeDay()')
+assert.equal(run('stage'),3)
+for(const years of [4,3]){
+  const ok = run(`acceptsPhrase("Je suis arrivée en France il y a ${years}ans et j’y suis encore",d)`)
+  assert.equal(ok,years===3)
+  run(`check(${ok})`)
+  if(!ok) run('run()')
+}
+assert.equal(run('daily.attempts[1]'),false)
+run('advance()')
+const win = run('celebrationSound')
+assert.match(win,/^data:audio\/mpeg;base64,.{1000}/)
+run = reload()
+run('S.sound=false;celebrate()')
+assert.equal(plays.filter(src=>src===win).length,1)
+const after = JSON.parse(localStorage.miho)
+assert.equal(after.history.length,1)
+assert.equal(after.session,undefined)
+assert.equal(Object.values(after.days).reduce((a,b)=>a+b),37)
+assert.deepEqual(after.notes,legacy.notes)
+assert.deepEqual(after.cards,legacy.cards)
+assert.deepEqual(after.mistakes,[11])
+console.log('Reprise, durée, premier essai, XP et appels audio OK')

@@ -50,3 +50,7 @@ Choisir les contrôles pertinents pour le changement.
 - **Audio** — essayer un mot et une phrase, vitesse normale puis lente, changer d’écran pendant la lecture et vérifier l’arrêt. Distinguer lecture réellement entendue et simple déclenchement du lecteur.
 - **Hors ligne** — ouvrir en ligne, attendre la confirmation du cache, couper le réseau et recharger. Tester la leçon et les voix embarquées puis rétablir le réseau et vérifier la mise à jour.
 - **Diff** — examiner `git diff --stat` et `git diff --check`. Vérifier que les blocs audio restent intacts si la tâche ne les concerne pas.
+
+## Travaux du premier jalon
+
+Lancer `node tests/progression.mjs`, `node tests/storage.mjs` et `node tests/jardin.mjs` depuis la racine avec Node 20 ou ultérieur. Pour le navigateur, installer Playwright Python et son Chromium, puis lancer `python3 tests/reprise.py`. Les contrôles et limites figurent dans la roadmap. Le prototype autonome sous `docs/jardin/` ne stocke rien. `src/storage/profile.mjs` est un convertisseur isolé. Le site utilise toujours les indices historiques, conserver ce format tant que la migration des lecteurs et des écritures n’est pas terminée.

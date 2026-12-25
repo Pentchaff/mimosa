@@ -12,15 +12,21 @@ Chaque ligne peut servir de lot de travail. Les numéros sont internes au plan. 
 
 | Lot | Dépend de | Travail | Critère de sortie | État |
 |---|---|---|---|---|
-| M01 | — | Capturer le comportement actuel avec profil fictif, ancienne sauvegarde et session interrompue | Reprendre une leçon, accepter « 3ans », rejeter une durée fausse, vérifier son et XP uniques | À faire |
-| M02 | M01 | Introduire identifiants stables et migration versionnée | Deux migrations donnent le même résultat, export relisible, original récupérable | À faire |
-| M03 | M01 | Produire la scène de référence du jardin, du panier et de la cuisine | Sur téléphone, reconnaître la culture mûre et trouver la leçon sans explication | À faire |
+| M01 | — | Capturer le comportement actuel avec profil fictif, ancienne sauvegarde et session interrompue | Reprendre une leçon, accepter « 3ans », rejeter une durée fausse, vérifier son et XP uniques | Tests Node OK · 14fb033 · navigateur à vérifier |
+| M02 | M01 | Introduire identifiants stables et migration versionnée | Deux migrations donnent le même résultat, export relisible, original récupérable | Conversion testée · 9fbd4f3 · intégration à faire |
+| M03 | M01 | Produire la scène de référence du jardin, du panier et de la cuisine | Sur téléphone, reconnaître la culture mûre et trouver la leçon sans explication | [Essai interactif](jardin/index.html) · cc65b62 · à tester sur téléphone |
 | M04 | M02 | Isoler les observations pédagogiques et adapter la leçon du marché | Distinguer premier essai, aide et modalité, accepter les variantes FR/JA prévues | À faire |
 | M05 | M02 | Développer cultures, inventaire, recettes et récompenses | Huit recettes accessibles sans hasard, aucun solde négatif ni doublon après reprise | À faire |
 | M06 | M03, M05 | Animer deux parcelles, la cuisine et le livre | Six cultures, douze ingrédients, huit recettes, gestes et alternatives tactiles fonctionnent | À faire |
 | M07 | M04, M06 | Relier la leçon, Marcel et Louis au jardin et au bilan | Finir la première commande sans attente forcée, puis retrouver le souvenir après rechargement | À faire |
 | M08 | M07 | Finaliser cache, sons, mode silencieux et reprise sous /mimosa/ | Depuis un cache prêt, terminer en mode avion, revenir en ligne, préserver les anciennes leçons | À faire |
 | M09 | M08 | Observer une première séance puis le retour à J+1 et le rappel à J+7 | Consigner les observations et décider de la suite avec Miho | À faire |
+
+### Contrôles du 26 décembre
+
+- M01 — `node tests/progression.mjs` vérifie la reprise sur un profil fictif, le refus de « 4ans », la correction « 3ans », la conservation du premier essai et le bilan unique. Exécution locale avec DOM et lecteur simulés, sans le dictionnaire des voix de la ligne 30. Le test navigateur `python3 tests/reprise.py` reste à exécuter sur le HTML complet avec Playwright et son Chromium installé. Vérifier aussi le rendu sonore sur téléphone.
+- M02 — `node tests/storage.mjs` couvre les références, la double migration, la relecture JSON, le retour au format précédent, les quotas et un schéma inconnu. Le module reste isolé. Avant activation, adapter lecture, sauvegarde, export et import ensemble, prévenir de la perte de session à l’import et gérer les accès concurrents. Ne pas lancer upgrade isolément sur un profil réel.
+- M03 — `node tests/jardin.mjs` vérifie les étapes avec un DOM simulé. La scène SVG originale de 400 × 314 unités (origine en haut à gauche, largeur fluide, environ 5 Ko) a été contrôlée dans Inkscape. L’essai montre une récolte déjà mûre pour tester sa lisibilité. La commande reste fictive, sans modification de la progression. Observer le premier geste sur téléphone et vérifier si Miho trouve la leçon et la cuisine. Le lien vers la leçon ouvre l’accueil existant.
 
 **Hors premier jalon.** Pas de catalogue massif, de restaurant complet, de nouvelle infrastructure payante, de monde 3D ni de conversation IA entièrement libre. Le prototype inclut une vente simple et une récompense décorative pour tester l’usage de la collection.
 
