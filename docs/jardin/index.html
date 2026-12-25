@@ -15,7 +15,10 @@ button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-we
 button{background:none;border:0;justify-content:center;min-height:46px;padding:8px;font-weight:700}
 button:focus-visible,a:focus-visible{outline:3px solid #8a4ed3;outline-offset:2px}
 button:active:not(:disabled){transform:translateY(2px)}
-#motion{flex:none;border-radius:50%;background:#e5ecd6;width:46px}
+.controls{display:flex;gap:5px;flex:none}
+#sound[aria-pressed="false"] .waves,#sound[aria-pressed="true"] .muted{display:none}
+#sound[aria-pressed="false"]{background:#eee4d1;color:#80501e}
+#sound,#motion{flex:none;border-radius:50%;background:#e5ecd6;width:46px}
 svg{display:block}svg[display="none"]{display:none}
 .icon{width:30px;height:30px;flex:none}
 nav{gap:5px;margin:12px 0 10px;font-size:.8rem;font-weight:700}
@@ -150,7 +153,15 @@ nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
 </defs>
 </svg>
 <main>
-<header><h1>Le jardin de Mimosa</h1><button id="motion" aria-pressed="true" aria-label="Animations" title="Activer ou couper les animations"><svg class="icon" viewBox="-25 -25 50 50" aria-hidden="true"><use href="#wind"/><path id="slash" d="M-18-18L18 18" stroke="#984520" stroke-width="4" opacity="0"/></svg></button></header>
+<header><h1>Le jardin de Mimosa</h1><div class="controls">
+<button id="sound" aria-label="Sons du jardin" aria-pressed="true"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
+ <path d="M3 12H9L16 6V26L9 20H3Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/>
+ <g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none">
+  <path class="waves" d="M21 11Q25 16 21 21M25 7Q33 16 25 25"/>
+  <path class="muted" d="M21 12L29 20M29 12L21 20"/>
+ </g>
+</svg></button>
+<button id="motion" aria-pressed="true" aria-label="Animations" title="Activer ou couper les animations"><svg class="icon" viewBox="-25 -25 50 50" aria-hidden="true"><use href="#wind"/><path id="slash" d="M-18-18L18 18" stroke="#984520" stroke-width="4" opacity="0"/></svg></button></div></header>
 <nav aria-label="Étapes de la commande"><span id="s0">1 · Récolte</span><span id="s1">2 · Cuisine</span><span id="s2">3 · Service</span></nav>
 <div class="order">
 <svg id="marcel" viewBox="0 0 90 90" aria-hidden="true">
@@ -304,8 +315,79 @@ nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
 </aside>
 <footer><span lang="ja">練習用・保存なし</span><a href="../../index.html">Leçon du jour →</a></footer>
 </main>
+<script src="sons.js"></script>
 <script>
 const byId=id=>document.getElementById(id)
+const audioButton=byId('sound')
+const soundKey='mimosa.jardin.son'
+let enabled=true,ctx
+try{
+  const saved=localStorage.getItem(soundKey)
+  enabled=saved===null?JSON.parse(localStorage.getItem('miho')||'{}')?.sound!==false:saved!=='off'
+}catch{}
+const decoded=new Map(),sources=new Set()
+function audioUI(){
+  audioButton.setAttribute('aria-pressed',String(enabled))
+  audioButton.setAttribute('title',enabled?'Couper les sons':'Activer les sons')
+}
+function stopSounds(){
+  for(const source of sources){
+    try{source.stop()}catch{}
+    source.disconnect()
+  }
+  sources.clear()
+}
+function clip(name){
+  if(!decoded.has(name)){
+    const raw=atob(gardenClips[name])
+    const buffer=ctx.createBuffer(1,raw.length/2,24000)
+    const samples=buffer.getChannelData(0)
+    for(let i=0;i<samples.length;i++){
+      const n=raw.charCodeAt(i*2)+256*raw.charCodeAt(i*2+1)
+      samples[i]=(n>=32768?n-65536:n)/32768
+    }
+    decoded.set(name,buffer)
+  }
+  return decoded.get(name)
+}
+function sound(cue){
+  stopSounds()
+  if(!enabled||typeof gardenClips==='undefined'||document.hidden)return
+  try{
+    ctx??=new (window.AudioContext||window.webkitAudioContext)()
+    if(ctx.state!=='running')ctx.resume().catch(()=>{})
+    const still=document.body.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches
+    const now=ctx.currentTime
+    function play(name,delay=0,rate=1,volume=1){
+      const source=ctx.createBufferSource(),gain=ctx.createGain()
+      source.buffer=clip(name)
+      source.playbackRate.value=rate
+      gain.gain.value=volume
+      source.connect(gain).connect(ctx.destination)
+      source.onended=()=>{sources.delete(source);source.disconnect();gain.disconnect()}
+      sources.add(source)
+      source.start(now+delay)
+    }
+    switch(cue){
+      case 1: play('basilic');play('basilic',.09,1.14,.6);play('panier',still ? .16 : .55);break
+      case 2: play('panier',0,.82);play('assiette',.1,1.24,.5);break
+      case 3: [1,.92,1.08].forEach((rate,i)=>play('tomate',.11+.24*i,rate));break
+      case 4: play('assiette',still?0:.25);play('basilic',still ? .13 : .65,1.13,.72);break
+      case 5: play('marcel',still?0:1.04);break
+      case 'hint': play('panier',0,.77,.56);break
+      default: play('panier',0,1.14,.85)
+    }
+  }catch{stopSounds()} // Le jeu reste utilisable si le navigateur refuse le son.
+}
+audioButton.onclick=()=>{
+  enabled=!enabled
+  try{localStorage.setItem(soundKey,enabled?'on':'off')}catch{}
+  audioUI()
+  sound('test')
+}
+audioUI()
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden)stopSounds()})
+globalThis.addEventListener?.('pagehide',stopSounds)
 const prompts=[
   'Quelle herbe peux-tu récolter ?',
   'Deux feuilles de basilic ! Où vas-tu préparer le plat ?',
@@ -318,7 +400,7 @@ const labels=['Récolter le basilic','Entrer en cuisine','Couper la tomate','Ajo
 const initial=byId('request').textContent
 let stage=0
 const show=(id,visible)=>byId(id).setAttribute('display',visible?'inline':'none')
-function hint(message){byId('hint').textContent=message}
+function hint(message){if(message!==prompts[stage])sound('hint');byId('hint').textContent=message}
 function draw(){
   const cooking=stage>=2,served=stage===5
   const current=stage<2?0:stage<4?1:2
@@ -371,6 +453,7 @@ function draw(){
   add(labels[stage],advance,stage===2?'tomato':null)
   if(served){
     add('Revoir Marcel',()=>{
+      sound(5)
       byId('scene').scrollIntoView({block:'nearest'})
       byId('reaction').getAnimations({subtree:true}).forEach(animation=>{
         animation.currentTime=0
@@ -381,6 +464,7 @@ function draw(){
 }
 function advance(){
   stage=(stage+1)%prompts.length
+  sound(stage)
   draw()
   byId('actions').firstElementChild.focus({preventScroll:true})
   if(stage===5)byId('scene').scrollIntoView?.({block:'nearest'})
@@ -399,6 +483,7 @@ byId('kitchen').onclick=()=>{
 byId('soil').onclick=()=>hint('Ces pousses sont encore petites. '+prompts[stage])
 byId('basket').onclick=()=>hint(stage?'Ton panier est complet. Direction la cuisine !':'Tu as déjà une tomate. Cherche le basilic.')
 byId('motion').onclick=()=>{
+  stopSounds()
   const paused=document.body.classList.toggle('paused')
   byId('motion').setAttribute('aria-pressed',String(!paused))
   byId('slash').setAttribute('opacity',paused?'1':'0')
