@@ -19,7 +19,7 @@ Chaque ligne peut servir de lot de travail. Les numéros sont internes au plan. 
 | M05 | M02 | Développer cultures, inventaire, recettes et récompenses | Huit recettes accessibles sans hasard, aucun solde négatif ni doublon après reprise | À faire |
 | M06 | M03, M05 | Animer deux parcelles, la cuisine et le livre | Six cultures, douze ingrédients, huit recettes, gestes et alternatives tactiles fonctionnent | Première recette animée · 0956d80 |
 | M07 | M04, M06 | Relier la leçon, Marcel et Louis au jardin et au bilan | Finir la première commande sans attente forcée, puis retrouver le souvenir après rechargement | À faire |
-| M08 | M07 | Finaliser cache, sons, mode silencieux et reprise sous /mimosa/ | Depuis un cache prêt, terminer en mode avion, revenir en ligne, préserver les anciennes leçons | À faire |
+| M08 | M07 | Finaliser cache, sons, mode silencieux et reprise sous /mimosa/ | Depuis un cache prêt, terminer en mode avion, revenir en ligne, préserver les anciennes leçons | Bruitages du jardin · 888f379 · cache et reprise à faire |
 | M09 | M08 | Observer une première séance puis le retour à J+1 et le rappel à J+7 | Consigner les observations et décider de la suite avec Miho | À faire |
 
 ### Contrôles du 26 décembre
@@ -35,6 +35,8 @@ La première commande propose une récolte, la découpe, le dressage et le servi
 Contrôles réussis avec Node et Chromium (320, 375, 390, 430, 768 et 1 050 px), y compris indice, toucher, clavier, contrôle des collisions entre blocs et service unique. Texte agrandi vérifié à 320, 390 et 960 px. Reste à observer sur téléphone réel. Cette démo sans sauvegarde couvre une des huit recettes. L’inventaire persistant, le livre et l’intégration à la leçon restent à faire.
 
 **M06 · Réaction de Marcel · dcfe9ed.** Le basilic oscille plus lentement et sa chute est raccourcie. Au service, Marcel se penche sur le plat puis sourit et lève les pattes. « Revoir Marcel » relance uniquement la réaction. La pose finale reste visible en mode réduit. Tests du jardin réussis avec Node et Chromium sur les six largeurs ci-dessus, avec vérification du panier après relecture et contrôle visuel à 375 × 500 px.
+
+**M08 · Sons du jardin · 888f379.** Cinq effets originaux créés avec Sound, recadrés et ajustés en mono à 24 kHz (100 Ko avec encodage). Web Audio synchronise les trois coups de couteau et le carillon du sourire. Le haut-parleur mémorise un choix local distinct des animations et reprend le réglage de la leçon au premier lancement. Tests Chromium du signal des cinq étapes, de la coupure et du rechargement réussis. Écoute du montage effectuée. Reste à tester sur téléphone réel et à intégrer le jardin et sons.js au cache hors ligne.
 
 **Hors premier jalon.** Pas de catalogue massif, de restaurant complet, de nouvelle infrastructure payante, de monde 3D ni de conversation IA entièrement libre. Le prototype inclut une vente simple et une récompense décorative pour tester l’usage de la collection.
 
