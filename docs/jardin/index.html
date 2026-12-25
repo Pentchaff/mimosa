@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le jardin de Mimosa · Essai</title>
+<style>
+*{box-sizing:border-box}body{background:#fff8ea;color:#244e40;font:16px/1.45 system-ui;margin:0}
+main{max-width:440px;padding:16px;margin:auto}header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:22px;margin:0}small{font-size:13px}p{margin:8px 0 14px}
+figure{margin:0;position:relative}img{width:100%;display:block;border-radius:22px}
+button,a{font:inherit;font-weight:700;cursor:pointer;min-height:46px;border-radius:16px;border:0}
+figure button{position:absolute;background:transparent;color:transparent}
+#plant{left:5%;top:20%;width:40%;height:51%}
+#kitchen{right:4%;top:2%;width:46%;height:48%}
+#basket{left:15%;bottom:2%;width:29%;height:26%}
+#soil{right:8%;bottom:8%;width:42%;height:31%}
+button:focus-visible,a:focus-visible{outline:4px solid #6c3ca1}
+#plant:disabled{background:#e9f8cc;color:#184b36;height:24%;top:30%;cursor:default}
+aside{background:white;padding:14px;border-radius:16px;margin:12px 0}
+#actions{display:flex;gap:6px;flex-wrap:wrap}
+#actions button{background:#ffebbe;color:#613a21;padding:8px 14px}
+a{display:block;text-align:center;text-decoration:none;background:#21664e;color:white;padding:13px}
+footer{text-align:center;margin:10px}
+</style>
+<main>
+<header><h1>Le jardin de Mimosa</h1><small>Essai libre</small></header>
+<p><b>Marcel</b>　« Une entrée froide avec des tomates et une herbe fraîche, s’il te plaît. »</p>
+<figure>
+<img src="jardin.svg" alt="Deux parcelles, du basilic mûr à gauche et de jeunes pousses à droite.">
+<button id="plant" aria-label="Récolter le basilic">Basilic</button>
+<button id="soil" aria-label="Examiner les pousses">Pousses</button>
+<button id="basket" aria-label="Voir le panier">Panier</button>
+<button id="kitchen" aria-label="Entrer dans la cuisine">Cuisine</button>
+</figure>
+<aside aria-live="polite">
+<b id="stock">Panier · 1 tomate</b>
+<p id="hint">Quelle herbe peux-tu récolter ?</p>
+<div id="actions"></div>
+</aside>
+<a href="../../index.html">Aller à la leçon du jour →</a>
+<footer><small>Essai sans sauvegarde · <span lang="ja">練習用です。記録は残りません。</span></small></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id)
+let stage=0
+const prompts=[
+  'Quelle herbe peux-tu récolter ?',
+  'Tu as tout pour la commande. Où vas-tu préparer le plat ?',
+  'Coupe la tomate. Ensuite, ajoute les feuilles de basilic.',
+  'La tomate est coupée. Que fais-tu ensuite ?',
+  'Tomates au basilic · La recette utilise une tomate et une feuille de basilic.',
+  'Marcel · Merci ! Le basilic est parfait avec les tomates fraîches.'
+]
+function draw(note){
+  byId('stock').textContent=['Panier · 1 tomate','Panier · 1 tomate et 2 feuilles de basilic','Panier · 1 feuille de basilic'][stage===0?0:stage===5?2:1]
+  byId('hint').textContent=note||prompts[stage]
+  byId('plant').disabled=stage>0
+  byId('plant').textContent=stage?'Récolté ✓':'Basilic'
+  const actions=byId('actions')
+  actions.replaceChildren()
+  function add(label,callback){
+    const button=document.createElement('button')
+    button.textContent=label
+    button.onclick=callback
+    actions.append(button)
+  }
+  const expected=stage
+  function next(){
+    if(expected!==stage)return
+    stage=(stage+1)%prompts.length
+    draw()
+    actions.firstElementChild.focus({preventScroll:true})
+  }
+  if(stage===2)add('Ajouter le basilic',()=>draw('« Ensuite » indique le deuxième geste. Que dois-tu couper en premier ?'))
+  add(['Récolter le basilic','Entrer en cuisine','Couper la tomate','Ajouter le basilic','Préparer et servir','Rejouer'][stage],next)
+}
+byId('plant').onclick=()=>{if(!stage)stage=1;draw()}
+byId('kitchen').onclick=()=>{if(stage===1)stage=2;draw(stage?null:'Il manque une herbe fraîche. Regarde la parcelle de gauche.')}
+byId('soil').onclick=()=>draw('Ces pousses sont encore petites. '+prompts[stage])
+byId('basket').onclick=()=>draw()
+draw()
+</script>
+</html>
