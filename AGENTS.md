@@ -54,3 +54,5 @@ Choisir les contrôles pertinents pour le changement.
 ## Travaux du premier jalon
 
 Lancer `node tests/progression.mjs`, `node tests/storage.mjs` et `node tests/jardin.mjs` depuis la racine avec Node 20 ou ultérieur. Pour le navigateur, installer Playwright Python et son Chromium, puis lancer `python3 tests/reprise.py`. Les contrôles et limites figurent dans la roadmap. Le prototype autonome sous `docs/jardin/` ne stocke rien. `src/storage/profile.mjs` est un convertisseur isolé. Le site utilise toujours les indices historiques, conserver ce format tant que la migration des lecteurs et des écritures n’est pas terminée.
+
+Pour tester les gestes du jardin, exécuter `python3 tests/jardin.py` avec Playwright et Chromium (variable CHROMIUM facultative pour son chemin). Le site public est servi par la branche `gh-pages`. Une modification sur main seule ne le met pas à jour. Pour publier le jardin, vérifier les deux branches et reporter uniquement les ressources de docs/jardin/ concernées sur gh-pages, sans écraser l’accueil. Vérifier ensuite [la page en ligne](https://pentchaff.github.io/mimosa/docs/jardin/) et une interaction.
