@@ -1,0 +1,46 @@
+# Mimosa — guide de développement
+
+Le dépôt [Pentchaff/mimosa](https://github.com/Pentchaff/mimosa) fait référence pour toutes les sessions. La branche principale est `main`. Lire ce guide et le code à jour avant chaque intervention. Une ancienne copie de `Mimosa.html` ou un extrait de conversation peut être périmé.
+
+## Commencer une tâche
+
+1. Vérifier le dépôt, la branche, les modifications locales et les commits récents. Avec Git, utiliser `git remote -v`, `git status -sb`, `git fetch origin` et `git log -5 --oneline origin/main`. Partir de la dernière version pertinente et conserver le travail en cours.
+2. Avec le connecteur GitHub, lire les fichiers de la branche visée. Si le HTML dépasse les limites du connecteur, demander des plages de lignes (actuellement 1–29 puis 31–95 et 97–270 pour éviter les gros blocs audio). Ces extraits servent à la lecture uniquement. Pour modifier le HTML, travailler sur le fichier complet.
+3. Avant de publier, vérifier les changements concurrents. Si la branche a bougé, intégrer les autres modifications et rejouer les tests concernés. Ne jamais écraser une session voisine par un envoi forcé ou une copie obsolète.
+4. Indiquer dans le compte rendu la branche, le commit ou la PR, les tests réalisés et les limites. Actualiser ce guide si les points d’entrée changent.
+
+## Lancer et explorer
+
+Application statique de français pour japonophones, utilisable sur téléphone et hors ligne. Depuis la racine du dépôt, lancer `python3 -m http.server 8000 --bind 127.0.0.1` et ouvrir [localhost](http://127.0.0.1:8000/). Aucun build requis. Le mode fichier ne teste pas le service worker.
+
+`index.html` regroupe CSS, SVG, contenu, audio et JavaScript. Pour repérer les fonctions sans afficher les données audio, utiliser `grep -nE '^(async )?function |^const (raw|stories|clips|chimes)=' index.html | cut -c1-100`. Éviter le reformatage global.
+
+| Besoin | Points d’entrée |
+| --- | --- |
+| Interface et navigation | CSS en tête, modèle SVG `scene`, puis `show`, `home`, `plan`, `settings`. Conserver les fonctions appelées par les attributs HTML accessibles depuis ces gestionnaires. |
+| Leçon du jour | `start` → `begin` ou `resumeDay` → `dailyStep` → `advance` → `studio` → `finishDay`. Viser 10 min avec deux prolongations facultatives de 10 min. |
+| Exercices | `pairs` et `match` pour les associations FR/JA, `wordCheck` et `storyCheck` pour les étapes quotidiennes, `pick`, `run`, `norm`, `check` pour les exercices partagés ou libres. |
+| Révision et bilan | `due`, `review`, `retry`, `lex`, `gain`, `historyPanel`, `stats`. Les cartes stockent une date locale et un palier de 0 à 5. |
+| Voix et sons | `speak` recherche le texte exact dans `clips` et peut basculer vers une voix française du navigateur. `silence` et `playID` interrompent les anciennes lectures. `tone` utilise `chimes` pour les effets. |
+| Installation et cache | `manifest.webmanifest` et icônes pour l’installation. `sw.js` précache les fichiers et privilégie le réseau. L’enregistrement et le contrôle du cache sont en fin de HTML. |
+
+## Ajouter une fonctionnalité
+
+- Définir un résultat observable. Pour un exercice quotidien, ajouter son identifiant dans les étapes de `begin`, le traiter dans `dailyStep`, afficher le retour puis appeler `advance` une fois. Utiliser `record` pour retenir le premier essai. Tester aussi une session créée avant le changement, dont la liste des étapes est déjà enregistrée.
+- Pour une leçon, suivre le format de `raw` avec huit champs séparés par `|` — titre, cinq paires FR=JA séparées par des virgules, phrase avec [réponse], distracteurs séparés par /, traduction JA, explication JA, reformulation et question orale. Vérifier `D`, `W`, l’histoire au même indice dans `stories` et les clés audio, accents et apostrophes compris.
+- Le parcours actuel compte 8 chapitres, 40 leçons et 200 entrées. Avant de l’étendre, vérifier les tailles de groupes dans `plan`, les niveaux, les libellés et le modulo 40 dans `finishDay`.
+- La progression `S` est enregistrée par `save` dans `localStorage.miho`. Les identifiants dépendent de la position (mot = i × 5 + k, erreur = i × 10 + stage). Tout réordonnancement nécessite une migration des références existantes. Prévoir des valeurs par défaut pour les anciennes sauvegardes. Vérifier `backup` et `restore` qui, à l’import, écarte la session en cours. Ne pas publier de sauvegarde personnelle.
+- Pour une nouvelle ressource hors ligne, ajouter un chemin relatif dans `files` de `sw.js`. Si la clé de cache change, synchroniser les deux occurrences dans `sw.js` et `index.html` (actuellement `mimosa-pages-v3`). Préserver les chemins relatifs sous `/mimosa/`.
+
+## Corriger et vérifier
+
+Reproduire le bug avant modification. Relever l’écran, le mode, les étapes, le résultat attendu et le résultat observé. Pour isoler un problème de cache ou de progression, comparer avec un profil de test neuf en conservant les données existantes. Corriger la cause puis rejouer le scénario initial et un parcours voisin.
+
+Choisir les contrôles pertinents pour le changement.
+
+- **Interface** — vérifier sur mobile et ordinateur les boutons, le clavier, la navigation, les textes japonais, la réduction des animations et les erreurs console.
+- **Leçon** — faire une erreur puis réussir, recharger en cours de route, reprendre et vérifier que le bilan et les XP ne sont comptés qu’une fois. Essayer aussi le mode libre.
+- **Données** — tester une ancienne sauvegarde, un export puis import sur profil de test et le rejet d’un JSON invalide.
+- **Audio** — essayer un mot et une phrase, vitesse normale puis lente, changer d’écran pendant la lecture et vérifier l’arrêt. Distinguer lecture réellement entendue et simple déclenchement du lecteur.
+- **Hors ligne** — ouvrir en ligne, attendre la confirmation du cache, couper le réseau et recharger. Tester la leçon et les voix embarquées puis rétablir le réseau et vérifier la mise à jour.
+- **Diff** — examiner `git diff --stat` et `git diff --check`. Vérifier que les blocs audio restent intacts si la tâche ne les concerne pas.
