@@ -1,83 +1,320 @@
 <!doctype html>
 <html lang="fr">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Le jardin de Mimosa · Essai</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le jardin de Mimosa</title>
 <style>
-*{box-sizing:border-box}body{background:#fff8ea;color:#244e40;font:16px/1.45 system-ui;margin:0}
-main{max-width:440px;padding:16px;margin:auto}header{display:flex;align-items:center;justify-content:space-between}
-h1{font-size:22px;margin:0}small{font-size:13px}p{margin:8px 0 14px}
-figure{margin:0;position:relative}img{width:100%;display:block;border-radius:22px}
-button,a{font:inherit;font-weight:700;cursor:pointer;min-height:46px;border-radius:16px;border:0}
-figure button{position:absolute;background:transparent;color:transparent}
-#plant{left:5%;top:20%;width:40%;height:51%}
+*{box-sizing:border-box}
+body{margin:0;background:#faf6e9;color:#204d3f;font:16px/1.4 system-ui,sans-serif}
+main{max-width:482px;margin:auto;padding:16px clamp(12px,4vw,20px) 24px;overflow-wrap:anywhere}
+header,.order,.pantry,nav,button,footer{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between}
+h1,p{margin:0}
+h1{font:700 clamp(22px,6vw,28px)/1.16 Georgia,serif;letter-spacing:-.6px}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{background:none;border:0;justify-content:center;min-height:46px;padding:8px;font-weight:700}
+button:focus-visible,a:focus-visible{outline:3px solid #8a4ed3;outline-offset:2px}
+button:active:not(:disabled){transform:translateY(2px)}
+#motion{flex:none;border-radius:50%;background:#e5ecd6;width:46px}
+svg{display:block}svg[display="none"]{display:none}
+.icon{width:30px;height:30px;flex:none}
+nav{gap:5px;margin:12px 0 10px;font-size:.8rem;font-weight:700}
+nav span{flex:1;color:#697368;text-align:center;border-top:4px solid #dedfcc;padding-top:4px}
+nav .on{border-color:#e49c32;color:#80501e}
+nav .done{border-color:#5a9874;color:#266a4e}
+.order{background:#fffef8;padding:12px;border-radius:20px 20px 0 0;gap:12px}
+#marcel{width:18%;max-width:68px;flex:none}
+.order p{font-size:.95rem}
+.order b{display:block;color:#9e4b2b;font-size:.83rem;margin-bottom:2px}
+figure{position:relative;isolation:isolate;margin:0;overflow:hidden;aspect-ratio:400/314;background:#cae398 url(jardin.svg?v=2) center/cover;border-radius:0 0 21px 21px}
+figure>svg{width:100%;height:100%}
+figure button{position:absolute;padding:0;border-radius:30%;outline-offset:-4px!important}
+#plant{left:5%;top:25%;width:40%;height:46%}
 #kitchen{right:4%;top:2%;width:46%;height:48%}
 #basket{left:15%;bottom:2%;width:29%;height:26%}
 #soil{right:8%;bottom:8%;width:42%;height:31%}
-button:focus-visible,a:focus-visible{outline:4px solid #6c3ca1}
-#plant:disabled{background:#e9f8cc;color:#184b36;height:24%;top:30%;cursor:default}
-aside{background:white;padding:14px;border-radius:16px;margin:12px 0}
-#actions{display:flex;gap:6px;flex-wrap:wrap}
-#actions button{background:#ffebbe;color:#613a21;padding:8px 14px}
-a{display:block;text-align:center;text-decoration:none;background:#21664e;color:white;padding:13px}
-footer{text-align:center;margin:10px}
+#cutTomato{left:32%;top:32%;width:32%;height:39%}
+#addHerb{left:10%;top:12%;width:22%;height:28%}
+#plant:disabled{cursor:default}
+.pantry{flex-wrap:wrap;gap:6px;margin:12px 0}
+.pantry span{display:flex;align-items:center;gap:5px;background:#fffcf4;border:1px solid #e9debf;padding:4px 10px;border-radius:16px;font-weight:650;font-size:.9rem}
+@media(max-width:380px){.pantry span{padding:4px 6px;gap:3px;font-size:.83rem}.pantry .icon{width:25px}.pantry b{font-size:.86rem}}
+.pantry .empty{background:transparent;border-style:dashed;border-color:#a89973;color:#6b6856}
+#hint{font-weight:550;line-height:1.35;margin:10px 0}
+#actions{display:flex;gap:9px;flex-wrap:wrap}
+#actions button{flex:1 1 125px;border-radius:16px;color:white;background:#216348;box-shadow:0 4px #144637;min-height:54px;padding:10px 12px}
+#actions button.choice{background:#ffdf92;color:#533516;box-shadow:0 4px #d1994a}
+footer{font-size:.8rem;margin-top:16px;color:#596b61}
+footer a{font-weight:700;padding:12px 0}
+[hidden]{display:none!important}
+.sway,.flutter,.glint,.bounce,.slice,.drop,.knife,.finish,.pulse,.lift{transform-box:fill-box;transform-origin:center}
+.sway{transform-origin:50% 100%;animation:sway 3.8s ease-in-out infinite}
+.late{animation-delay:-1.4s;animation-duration:4.6s}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}40%{transform:rotate(6deg)}65%{transform:rotate(1deg)}80%{transform:rotate(3deg)}}
+.flutter{animation:drift 8s ease-in-out infinite}
+@keyframes drift{0%{opacity:0;transform:translate(-28px,-8px) rotate(-45deg)}18%,74%{opacity:1}42%{transform:translate(65px,23px) rotate(115deg)}100%{transform:translate(160px,54px) rotate(300deg);opacity:0}}
+.glint{animation:shine 2s ease-in-out infinite alternate}
+@keyframes shine{from{transform:scale(.55) rotate(-12deg)}to{transform:scale(1.12) rotate(15deg)}}
+.bounce{animation:bounce .5s .46s both}
+@keyframes bounce{40%{transform:translateY(-7px) rotate(4deg)}70%{transform:translateY(2px)}}
+.lift{animation:lift .68s ease-in both}
+@keyframes lift{0%{opacity:1}40%{transform:translate(26px,-52px) rotate(-35deg)}90%{opacity:1}100%{transform:translate(35px,96px) scale(.4) rotate(60deg);opacity:0}}
+.knife{transform-origin:90% 50%;animation:chop .24s ease-in-out 3 forwards}
+@keyframes chop{0%{transform:translateY(-10px) rotate(9deg)}55%{transform:translateY(24px) rotate(-9deg)}100%{transform:translateY(-28px) rotate(9deg)}}
+.cut{animation:vanish .12s .25s both}
+@keyframes vanish{to{opacity:0}}
+.slice{animation:slice .34s var(--t,0s) both}
+@keyframes slice{from{opacity:0;transform:translate(var(--x,0px),-12px) rotate(-30deg) scale(.55)}}
+.drop{animation:drop .55s var(--t,0s) both}
+@keyframes drop{from{opacity:0;transform:translate(18px,-85px) rotate(70deg)}70%{opacity:1;transform:translateY(4px)}}
+.finish{animation:plate .55s both}
+@keyframes plate{from{opacity:0;transform:translateY(55px) scale(.7)}75%{transform:translateY(-4px) scale(1.03)}}
+.pulse{animation:pop .42s both}
+@keyframes pop{50%{transform:scale(1.15)}}
+.paused *{animation:none!important}
+.paused .lift,.paused .cut{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lift,.cut,#motion{display:none}}
+@media(min-width:880px) and (min-height:520px){
+main{max-width:980px;padding-top:6vh;display:grid;grid-template-columns:1.2fr 1fr;column-gap:30px;align-items:center}
+header{grid-column:1/-1;margin-bottom:16px}figure{grid-area:2/1/7/2;border-radius:24px}
+nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
+}
 </style>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <g id="tomato">
+  <path d="M0-17C-29-27-30 19-2 22C27 23 32-24 0-17" fill="#d83f2f" stroke="#aa3829" stroke-width="1.6"/>
+  <ellipse cx="-3" cy="-1" rx="18" ry="17" fill="#ff6043"/>
+  <path d="M-15-5Q-14-9-10-10" stroke="#ffc79e" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M0-17L-12-20L-6-15L-13-12L-3-13L1-7L4-14L14-12L7-17L11-21L3-18L6-25L2-25Z" fill="#32744a"/>
+ </g>
+ <g id="leaf">
+  <path d="M-14 15Q-27-12 16-20Q24 17-14 15" fill="#55a742" stroke="#237448" stroke-width="2"/>
+  <path d="M-14 14L15-18Q20 14-14 14" fill="#328a4a"/>
+  <path d="M-18 20L10-13M-6 6L-7-5M-6 6L5 5M1-2L1-10" stroke="#cbe87a" stroke-width="2" fill="none" stroke-linecap="round"/>
+ </g>
+ <g id="sprig">
+  <path d="M0 1V-30" stroke="#265f47" stroke-width="4"/>
+  <use href="#leaf" transform="translate(0 -34) rotate(-42) scale(.7)"/>
+  <use href="#leaf" transform="translate(-12 -16) scale(-.76 .76)"/>
+  <use href="#leaf" transform="translate(13 -14) scale(.77)"/>
+ </g>
+ <g id="star"><path d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#fff8bf" stroke="#df952e" stroke-width="1.4"/></g>
+ <g id="round">
+  <circle cy="4" r="32" fill="#bb422c"/>
+  <circle r="31" fill="#ff9570" stroke="#e84732" stroke-width="3"/>
+  <path id="lobe" d="M-5-7Q-20-6-23-13Q-20-26 0-26Q19-26 23-13Q18-5 5-7Q0-15-5-7" fill="#ef4934"/>
+  <use href="#lobe" transform="rotate(120)"/><use href="#lobe" transform="rotate(240)"/>
+  <g fill="#ffe08d" id="seeds"><ellipse cx="-9" cy="-16" rx="2" ry="4" transform="rotate(-14 -9 -16)"/><ellipse cx="6" cy="-18" rx="2" ry="4"/><ellipse cx="14" cy="-14" rx="2" ry="3"/></g>
+  <use href="#seeds" transform="rotate(120)"/><use href="#seeds" transform="rotate(240)"/>
+  <circle r="6" fill="#ffd69d"/>
+ </g>
+ <g id="blade" stroke-linejoin="round">
+  <path d="M-75-13H30V14H-34Q-67 15-75-13" fill="#dcecef" stroke="#617880" stroke-width="2"/>
+  <path d="M-68-4Q-55 8-33 8H29V12H-34Q-58 12-68-4" fill="#a4baca"/>
+  <rect x="27" y="-15" width="55" height="19" rx="8" fill="#914934" stroke="#69382a" stroke-width="2"/>
+  <circle cx="40" cy="-6" r="3" fill="#ffe3aa"/><circle cx="69" cy="-6" r="3" fill="#ffe3aa"/>
+ </g>
+ <pattern id="cloth" width="24" height="24" patternUnits="userSpaceOnUse">
+  <rect width="24" height="24" fill="#fff7df"/><path d="M6 0V24M0 6H24" stroke="#ec8e76" opacity=".5" stroke-width="12"/>
+ </pattern>
+ <g id="wind" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"><path d="M-17-7H5a6 6 0 1 0-6-6M-17 1H14a5 5 0 1 0-5-5M-12 9H4a5 5 0 1 1-5 5"/></g>
+</defs>
+</svg>
 <main>
-<header><h1>Le jardin de Mimosa</h1><small>Essai libre</small></header>
-<p><b>Marcel</b>　« Une entrée froide avec des tomates et une herbe fraîche, s’il te plaît. »</p>
-<figure>
-<img src="jardin.svg" alt="Deux parcelles, du basilic mûr à gauche et de jeunes pousses à droite.">
-<button id="plant" aria-label="Récolter le basilic">Basilic</button>
-<button id="soil" aria-label="Examiner les pousses">Pousses</button>
-<button id="basket" aria-label="Voir le panier">Panier</button>
-<button id="kitchen" aria-label="Entrer dans la cuisine">Cuisine</button>
+<header><h1>Le jardin de Mimosa</h1><button id="motion" aria-pressed="true" aria-label="Animations" title="Activer ou couper les animations"><svg class="icon" viewBox="-25 -25 50 50" aria-hidden="true"><use href="#wind"/><path id="slash" d="M-18-18L18 18" stroke="#984520" stroke-width="4" opacity="0"/></svg></button></header>
+<nav aria-label="Étapes de la commande"><span id="s0">1 · Récolte</span><span id="s1">2 · Cuisine</span><span id="s2">3 · Service</span></nav>
+<div class="order">
+<svg id="marcel" viewBox="0 0 90 90" aria-hidden="true">
+ <circle cx="45" cy="45" r="44" fill="#ffdf93"/>
+ <path d="M15 76Q45 51 75 76Q45 102 15 76" fill="#4c916d"/>
+ <g fill="#3f443f"><circle cx="17" cy="35" r="11"/><circle cx="73" cy="35" r="11"/></g>
+ <path d="M10 55Q8 23 45 23Q82 23 80 55Q77 77 45 77Q13 77 10 55" fill="#fff4db"/>
+ <g id="mask"><path d="M13 43Q23 26 31 30L39 57Q17 69 10 55Z" fill="#414940"/><circle cx="27" cy="48" r="4" fill="#161f24"/><circle cx="28" cy="46" r="1.4" fill="white"/><ellipse cx="20" cy="58" rx="6" ry="3" fill="#ffa181"/></g>
+ <use href="#mask" transform="translate(90 0) scale(-1 1)"/>
+ <ellipse cx="45" cy="57" rx="7" ry="5" fill="#333129"/>
+ <path d="M39 65Q45 71 51 65" fill="none" stroke="#563827" stroke-width="2.3" stroke-linecap="round"/>
+ <path d="M25 33V26C8 20 20 3 32 10Q45-6 58 10C74 4 80 21 65 26V33Z" fill="white" stroke="#be9166" stroke-width="2"/>
+ <path d="M26 26H64M38 25L36 18M52 25L54 18" stroke="#e7d1b6" stroke-width="2"/>
+</svg>
+<p><b>Marcel · Le chef</b><span id="request">Une entrée froide avec des tomates et une herbe fraîche, s’il te plaît !</span></p>
+</div>
+<figure id="scene">
+<svg id="garden" viewBox="0 0 400 314" aria-hidden="true">
+ <g id="ripe">
+  <use class="sway" href="#sprig" x="100" y="162"/>
+  <use class="sway late" href="#sprig" x="68" y="180"/>
+  <use class="sway" href="#sprig" x="132" y="180"/>
+  <use class="sway late" href="#sprig" x="100" y="198"/>
+  <use class="glint" href="#star" x="64" y="120"/><use class="glint" href="#star" x="138" y="105"/>
+ </g>
+ <g id="picked" display="none">
+  <g transform="translate(86 180) scale(.4)"><use class="sway" href="#sprig"/></g>
+  <g transform="translate(115 165) scale(.35)"><use class="sway late" href="#sprig"/></g>
+  <use class="lift" href="#leaf" x="87" y="157"/>
+  <use class="lift" style="animation-delay:.11s" href="#leaf" x="103" y="162"/>
+  <use class="glint" href="#star" x="342" y="116"/>
+ </g>
+ <g transform="translate(261 239) scale(.42)"><use class="sway" href="#sprig"/></g>
+ <g transform="translate(297 226) scale(.5)"><use class="sway late" href="#sprig"/></g>
+ <g transform="translate(14 32) scale(.53)"><use class="flutter" href="#leaf"/></g>
+ <g transform="translate(175 96) scale(.4)"><use class="flutter" style="animation-delay:-4s" href="#leaf"/></g>
+ <g id="trug">
+  <path d="M86 264Q114 200 146 264" stroke="#9f5732" stroke-width="8" fill="none"/>
+  <use href="#tomato" x="112" y="258"/>
+  <g id="greens" display="none"><use class="drop" style="--t:.43s" href="#leaf" x="140" y="253"/></g>
+  <path d="M73 258Q118 271 163 258L151 286Q118 298 85 286Z" fill="#e39849" stroke="#97532d" stroke-width="4"/>
+  <path d="M82 270Q118 282 154 270M86 280Q118 291 150 280" fill="none" stroke="#ffce70" stroke-width="4"/>
+ </g>
+</svg>
+<button id="plant" aria-label="Récolter le basilic"></button>
+<button id="soil" aria-label="Examiner les pousses"></button>
+<button id="basket" aria-label="Voir le panier"></button>
+<button id="kitchen" aria-label="Entrer dans la cuisine"></button>
+<svg id="table" viewBox="0 0 400 314" display="none" aria-hidden="true">
+ <rect width="400" height="314" fill="#f3cc94"/>
+ <path d="M0 42H400M0 114H400M0 186H400M0 258H400" stroke="#dfab71" stroke-width="3"/>
+ <rect x="262" y="-30" width="190" height="430" transform="rotate(14 300 100)" fill="url(#cloth)"/>
+ <g id="board">
+  <rect x="23" y="49" width="354" height="231" rx="29" fill="#98502d"/>
+  <rect x="23" y="41" width="354" height="231" rx="29" fill="#e9a75b" stroke="#b37041" stroke-width="3"/>
+  <rect x="35" y="53" width="330" height="207" rx="21" fill="#ffc77f" stroke="#d38e46" stroke-width="3"/>
+  <path d="M48 112H117M202 239H311M56 213H129M245 131H328M62 66H205M112 118H187" stroke="#f3b869" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(85 86) rotate(-32)"><use href="#sprig" y="21"/></g>
+  <g id="whole" transform="translate(194 158) scale(2.4)"><use href="#tomato"/></g>
+  <g id="knifeRest" transform="translate(280 173) rotate(86)"><use href="#blade"/></g>
+  <g id="chopped" display="none">
+   <g transform="translate(194 158) scale(2.4)"><use class="cut" href="#tomato"/></g>
+   <use class="slice" style="--x:80px;--t:.22s" href="#round" x="106" y="162"/>
+   <use class="slice" style="--x:35px;--t:.32s" href="#round" x="159" y="173"/>
+   <use class="slice" style="--x:-30px;--t:.44s" href="#round" x="212" y="179"/>
+   <use class="slice" style="--x:-68px;--t:.53s" href="#round" x="265" y="185"/>
+   <g transform="translate(225 118) rotate(-7)"><use class="knife" href="#blade"/></g>
+  </g>
+ </g>
+ <g id="dish" display="none">
+  <g class="finish">
+   <circle cx="200" cy="165" r="137" fill="#ad7349" opacity=".5"/>
+   <circle cx="200" cy="156" r="136" fill="#fff9e6" stroke="#266e6a" stroke-width="5"/>
+   <circle cx="200" cy="156" r="123" fill="none" stroke="#e9ad53" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
+   <circle cx="200" cy="156" r="103" fill="#f1e7cf" stroke="#e1d4b6" stroke-width="3"/>
+   <g transform="translate(200 155) scale(1.32)">
+    <use class="slice" href="#round" x="-23" y="-24"/>
+    <use class="slice" style="--t:.08s" href="#round" x="25" y="-20"/>
+    <use class="slice" style="--t:.16s" href="#round" x="-26" y="21"/>
+    <use class="slice" style="--t:.24s" href="#round" x="20" y="24"/>
+   </g>
+   <g transform="translate(200 156) scale(1.6)"><use class="drop" style="--t:.38s" href="#leaf"/></g>
+   <use class="glint" href="#star" x="88" y="74"/><use class="glint" href="#star" x="318" y="200"/>
+  </g>
+ </g>
+ <g id="hearts" display="none" fill="#ec5943" stroke="#fff" stroke-width="3">
+  <path class="drop" d="M53 75C0 44 43 20 53 42C72 18 103 50 53 75Z"/>
+  <path class="drop" style="--t:.2s" d="M340 90C294 60 329 42 340 60C357 39 382 69 340 90Z"/>
+ </g>
+</svg>
+<button id="cutTomato" aria-label="Couper la tomate sur la planche" hidden></button>
+<button id="addHerb" aria-label="Ajouter le basilic de la planche" hidden></button>
 </figure>
-<aside aria-live="polite">
-<b id="stock">Panier · 1 tomate</b>
-<p id="hint">Quelle herbe peux-tu récolter ?</p>
+<div class="pantry" aria-label="Panier" role="group">
+ <b>Panier</b>
+ <span id="red"><svg class="icon" viewBox="-29 -29 58 58" aria-hidden="true"><use href="#tomato"/></svg><strong id="tomatoes">Tomate × 1</strong></span>
+ <span id="green"><svg class="icon" viewBox="-25 -25 50 50" aria-hidden="true"><use href="#leaf"/></svg><strong id="leaves">Basilic × 0</strong></span>
+</div>
+<aside>
+<p id="hint" role="status"></p>
 <div id="actions"></div>
 </aside>
-<a href="../../index.html">Aller à la leçon du jour →</a>
-<footer><small>Essai sans sauvegarde · <span lang="ja">練習用です。記録は残りません。</span></small></footer>
+<footer><span lang="ja">練習用・保存なし</span><a href="../../index.html">Leçon du jour →</a></footer>
 </main>
 <script>
 const byId=id=>document.getElementById(id)
-let stage=0
 const prompts=[
   'Quelle herbe peux-tu récolter ?',
-  'Tu as tout pour la commande. Où vas-tu préparer le plat ?',
-  'Coupe la tomate. Ensuite, ajoute les feuilles de basilic.',
+  'Deux feuilles de basilic ! Où vas-tu préparer le plat ?',
+  'Coupe la tomate. Ensuite, ajoute une feuille de basilic.',
   'La tomate est coupée. Que fais-tu ensuite ?',
-  'Tomates au basilic · La recette utilise une tomate et une feuille de basilic.',
-  'Marcel · Merci ! Le basilic est parfait avec les tomates fraîches.'
+  'Tomates au basilic · Servir le plat utilisera une tomate et une feuille de basilic.',
+  'Bravo ! Il te reste une feuille de basilic.'
 ]
-function draw(note){
-  byId('stock').textContent=['Panier · 1 tomate','Panier · 1 tomate et 2 feuilles de basilic','Panier · 1 feuille de basilic'][stage===0?0:stage===5?2:1]
-  byId('hint').textContent=note||prompts[stage]
-  byId('plant').disabled=stage>0
-  byId('plant').textContent=stage?'Récolté ✓':'Basilic'
+const labels=['Récolter le basilic','Entrer en cuisine','Couper la tomate','Ajouter le basilic','Servir Marcel','Rejouer']
+const initial=byId('request').textContent
+let stage=0
+const show=(id,visible)=>byId(id).setAttribute('display',visible?'inline':'none')
+function hint(message){byId('hint').textContent=message}
+function draw(){
+  const cooking=stage>=2,served=stage===5
+  const current=stage<2?0:stage<4?1:2
+  for(let n=0;n<3;n++)byId('s'+n).className=n<current||served?'done':n===current?'on':''
+  byId('request').textContent=served?'Merci ! Le basilic est parfait avec les tomates fraîches.':initial
+  byId('marcel').setAttribute('class',served?'pulse':'')
+  byId('tomatoes').textContent=served?'Tomate × 0':'Tomate × 1'
+  byId('leaves').textContent='Basilic × '+(!stage?0:served?1:2)
+  byId('green').className=!stage?'empty':stage===1?'pulse':''
+  byId('red').className=served?'empty':''
+  show('garden',!cooking)
+  show('table',cooking)
+  for(const id of ['plant','basket','kitchen','soil'])byId(id).hidden=cooking
+  show('ripe',!stage)
+  show('picked',stage===1)
+  show('greens',stage===1)
+  byId('trug').setAttribute('class',stage===1?'bounce':'')
+  byId('plant').disabled=stage!==0
+  byId('cutTomato').hidden=stage!==2
+  byId('addHerb').hidden=stage!==2&&stage!==3
+  show('board',stage<4)
+  show('whole',stage===2)
+  show('knifeRest',stage===2)
+  show('chopped',stage===3)
+  show('dish',stage>=4)
+  show('hearts',served)
+  hint(prompts[stage])
   const actions=byId('actions')
   actions.replaceChildren()
-  function add(label,callback){
+  const expected=stage
+  function add(label,callback,icon){
     const button=document.createElement('button')
-    button.textContent=label
-    button.onclick=callback
+    if(icon){
+      button.className='choice'
+      const art=document.createElementNS('http://www.w3.org/2000/svg','svg')
+      art.setAttribute('viewBox','-28 -28 56 56')
+      art.setAttribute('class','icon')
+      art.setAttribute('aria-hidden','true')
+      const use=document.createElementNS(art.namespaceURI,'use')
+      use.setAttribute('href','#'+icon)
+      art.append(use)
+      button.append(art)
+    }
+    button.append(label)
+    button.onclick=event=>{if(stage===expected&&!(event?.detail>1))callback()}
     actions.append(button)
   }
-  const expected=stage
-  function next(){
-    if(expected!==stage)return
-    stage=(stage+1)%prompts.length
-    draw()
-    actions.firstElementChild.focus({preventScroll:true})
-  }
-  if(stage===2)add('Ajouter le basilic',()=>draw('« Ensuite » indique le deuxième geste. Que dois-tu couper en premier ?'))
-  add(['Récolter le basilic','Entrer en cuisine','Couper la tomate','Ajouter le basilic','Préparer et servir','Rejouer'][stage],next)
+  if(stage===2)add('Ajouter le basilic',addHerb,'leaf')
+  add(labels[stage],advance,stage===2?'tomato':null)
 }
-byId('plant').onclick=()=>{if(!stage)stage=1;draw()}
-byId('kitchen').onclick=()=>{if(stage===1)stage=2;draw(stage?null:'Il manque une herbe fraîche. Regarde la parcelle de gauche.')}
-byId('soil').onclick=()=>draw('Ces pousses sont encore petites. '+prompts[stage])
-byId('basket').onclick=()=>draw()
+function advance(){
+  stage=(stage+1)%prompts.length
+  draw()
+  byId('actions').firstElementChild.focus({preventScroll:true})
+}
+function addHerb(){
+  if(stage===2)hint('« Ensuite » indique le deuxième geste. Que dois-tu couper en premier ?')
+  else if(stage===3)advance()
+}
+byId('cutTomato').onclick=()=>{if(stage===2)advance()}
+byId('addHerb').onclick=addHerb
+byId('plant').onclick=()=>{if(stage===0)advance()}
+byId('kitchen').onclick=()=>{
+  if(stage===1)advance()
+  else if(!stage)hint('Il manque une herbe fraîche. Regarde la parcelle de gauche.')
+}
+byId('soil').onclick=()=>hint('Ces pousses sont encore petites. '+prompts[stage])
+byId('basket').onclick=()=>hint(stage?'Ton panier est complet. Direction la cuisine !':'Tu as déjà une tomate. Cherche le basilic.')
+byId('motion').onclick=()=>{
+  const paused=document.body.classList.toggle('paused')
+  byId('motion').setAttribute('aria-pressed',String(!paused))
+  byId('slash').setAttribute('opacity',paused?'1':'0')
+}
 draw()
 </script>
 </html>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 314">
-<title>Potager de Mimosa. Le basilic est prêt à gauche. À droite, de jeunes pousses devant la cuisine.</title>
+<title>Potager de Mimosa. Deux parcelles devant une petite cuisine.</title>
 <defs>
- <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#d9eba4"/><stop offset="1" stop-color="#a6d682"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#e0edaa"/><stop offset="1" stop-color="#a6d682"/></linearGradient>
  <g id="tree">
   <ellipse cy="5" rx="34" ry="12" fill="#86b466"/>
   <path d="M-6 0v-32H6V0Q0 5-6 0" fill="#986040"/>
@@ -15,12 +15,6 @@
   <path d="M-75 0L0-37L75 0L0 37Z" fill="#844936" stroke="#ffbf78"/>
   <path d="M-55 0L0-27L55 0L0 27Z" fill="#ab6848"/>
   <path d="M-31 7l42-21M-10 16l42-21" stroke="#925239" stroke-linecap="round"/>
- </g>
- <g id="plant">
-  <path d="M0 1V-25" stroke="#265f47" stroke-width="4"/>
-  <path d="M0-7Q-27-4-23-27Q-1-28 0-7M0-9Q-1-32 23-29Q26-8 0-9" fill="#268557" stroke="#216247" stroke-width="1.6"/>
-  <path d="M0-14Q-18-33 0-44Q18-32 0-14" fill="#72bc49" stroke="#367f43" stroke-width="2"/>
-  <path d="M0-6L-15-20M0-8L15-22M0-14V-33" fill="none" stroke="#b4df64" stroke-width="2"/>
  </g>
  <g id="flower"><path d="M0-4V4M-4 0H4" stroke="white" stroke-width="5" stroke-linecap="round"/><circle r="2.5" fill="#f3a735"/></g>
 </defs>
@@ -42,18 +36,19 @@
  <path d="M246 102V125M230 105L263 121" stroke="white" stroke-width="3"/>
 </g>
 <use xlink:href="#bed" x="100" y="175"/><use xlink:href="#bed" x="284" y="236"/>
-<use xlink:href="#plant" x="100" y="162"/><use xlink:href="#plant" x="68" y="180"/>
-<use xlink:href="#plant" x="132" y="180"/><use xlink:href="#plant" x="100" y="198"/>
-<use xlink:href="#plant" transform="translate(261 239) scale(.38)"/><use xlink:href="#plant" transform="translate(297 226) scale(.38)"/>
-<g fill="#fff9df" stroke="#fff9df" stroke-width="3"><path d="M92 100L100 112L108 100Z"/><rect x="28" y="67" width="144" height="36" rx="18"/></g>
-<g font-family="DejaVu Sans,sans-serif" font-weight="bold" text-anchor="middle">
-<text x="100" y="90" font-size="15" fill="#205b44">Basilic prêt ✓</text>
-<rect x="247" y="9" width="98" height="28" rx="14" fill="#fff9df"/><text x="296" y="28" font-size="14" fill="#793632">Cuisine</text>
-</g>
 <use xlink:href="#flower" x="22" y="221"/><use xlink:href="#flower" x="38" y="235"/><use xlink:href="#flower" x="190" y="122"/><use xlink:href="#flower" x="375" y="196"/><use xlink:href="#flower" x="359" y="184"/>
+<g fill="#fff1ca" opacity=".65">
+<ellipse cx="174" cy="165" rx="7" ry="3"/><ellipse cx="185" cy="172" rx="4" ry="2"/><ellipse cx="214" cy="221" rx="6" ry="3"/><ellipse cx="51" cy="291" rx="7" ry="3"/>
+</g>
+<g stroke="#73ad5a" stroke-linecap="round" stroke-width="3" fill="none">
+<path d="M67 52l5 5 3-8m-23 63 5 6 3-8m115 121 5 4 3-8m23 55 5 6 4-9m-68-168 5 5 3-9m97 58 4 4 3-8m-133 140 5 6 3-8m216-43 4 6 4-9"/>
+</g>
+<use xlink:href="#flower" x="118" y="81"/><use xlink:href="#flower" x="104" y="90"/><use xlink:href="#flower" x="363" y="156"/><use xlink:href="#flower" x="188" y="270"/>
+<g transform="translate(266 49)">
+<path d="M-10-20H9V4L-10-5" fill="#ae5943"/><rect x="-13" y="-24" width="25" height="8" rx="2" fill="#894b37"/>
+</g>
+<circle cx="320" cy="80" r="8" fill="#669988" stroke="#fff" stroke-width="3"/>
+<path d="M225 116l41 19v7l-41-19" fill="#ac6544"/>
+<use xlink:href="#flower" x="227" y="111"/><use xlink:href="#flower" x="252" y="122"/>
 <ellipse cx="119" cy="286" rx="54" ry="12" fill="#87b465"/>
-<path d="M86 264Q114 200 146 264" stroke="#9f5732" stroke-width="8" fill="none"/>
-<circle cx="118" cy="258" r="20" fill="#f4573f"/><path d="M118 248l-15-10 13 3 5-9 2 9 11-3Z" fill="#277952"/>
-<path d="M73 258Q118 271 163 258L151 286Q118 298 85 286Z" fill="#e39849" stroke="#97532d" stroke-width="4"/>
-<path d="M82 270Q118 282 154 270M86 280Q118 291 150 280" fill="none" stroke="#ffce70" stroke-width="4"/>
 </svg>
