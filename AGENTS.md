@@ -1,6 +1,8 @@
 # Mimosa — guide de développement
 
-Le dépôt [Pentchaff/mimosa](https://github.com/Pentchaff/mimosa) fait référence pour toutes les sessions. La branche principale est `main`. Lire ce guide et le code à jour avant chaque intervention. Une ancienne copie de `Mimosa.html` ou un extrait de conversation peut être périmé.
+**Travailler exclusivement dans le dépôt GitHub [Pentchaff/mimosa](https://github.com/Pentchaff/mimosa) pour toute intervention sur Mimosa.**
+
+Dans chaque session, lire ce guide et partir du code à jour du dépôt (branche principale `main` ou branche de travail concernée). Développer, tester et versionner les modifications dans ce dépôt. Un clone Git est utilisable pour les tests et les éditions. Ne jamais repartir d’un ancien fichier `Mimosa.html`, d’une copie de la bibliothèque ou d’un extrait de chat. Ne pas créer de version parallèle hors dépôt. Si GitHub est inaccessible, signaler le blocage et conserver les changements éventuels dans le clone jusqu’à la synchronisation.
 
 ## Commencer une tâche
 
