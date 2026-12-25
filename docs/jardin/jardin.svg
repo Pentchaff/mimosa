@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 314">
+<title>Potager de Mimosa. Le basilic est prêt à gauche. À droite, de jeunes pousses devant la cuisine.</title>
+<defs>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#d9eba4"/><stop offset="1" stop-color="#a6d682"/></linearGradient>
+ <g id="tree">
+  <ellipse cy="5" rx="34" ry="12" fill="#86b466"/>
+  <path d="M-6 0v-32H6V0Q0 5-6 0" fill="#986040"/>
+  <path d="M-30-25Q-42-40-24-56Q-23-80 0-82Q24-84 27-57Q46-31 22-22Q0-12-30-25" fill="#478860"/>
+  <ellipse cy="-53" rx="29" ry="26" fill="#74b65f"/>
+  <ellipse cx="-7" cy="-63" rx="18" ry="13" fill="#a2ce66"/>
+  <g fill="#ffcc51"><circle cx="-18" cy="-50" r="6"/><circle cx="13" cy="-59" r="6"/><circle cx="5" cy="-35" r="5"/></g>
+ </g>
+ <g id="bed" stroke-linejoin="round" stroke-width="6">
+  <path d="M-75 0V12L0 49L75 12V0" fill="#ae6343" stroke="#ae6343"/>
+  <path d="M-75 0L0-37L75 0L0 37Z" fill="#844936" stroke="#ffbf78"/>
+  <path d="M-55 0L0-27L55 0L0 27Z" fill="#ab6848"/>
+  <path d="M-31 7l42-21M-10 16l42-21" stroke="#925239" stroke-linecap="round"/>
+ </g>
+ <g id="plant">
+  <path d="M0 1V-25" stroke="#265f47" stroke-width="4"/>
+  <path d="M0-7Q-27-4-23-27Q-1-28 0-7M0-9Q-1-32 23-29Q26-8 0-9" fill="#268557" stroke="#216247" stroke-width="1.6"/>
+  <path d="M0-14Q-18-33 0-44Q18-32 0-14" fill="#72bc49" stroke="#367f43" stroke-width="2"/>
+  <path d="M0-6L-15-20M0-8L15-22M0-14V-33" fill="none" stroke="#b4df64" stroke-width="2"/>
+ </g>
+ <g id="flower"><path d="M0-4V4M-4 0H4" stroke="white" stroke-width="5" stroke-linecap="round"/><circle r="2.5" fill="#f3a735"/></g>
+</defs>
+<path fill="url(#grass)" d="M0 0H400V314H0Z"/>
+<path d="M-25 70L178 170L295 112M177 170L367 274M236 205L-8 327" fill="none" stroke="#f8dc9f" stroke-width="34" stroke-linejoin="round"/>
+<use xlink:href="#tree" x="17" y="80"/><use xlink:href="#tree" x="152" y="90"/>
+<use xlink:href="#tree" x="390" y="113"/>
+<ellipse cx="292" cy="121" rx="94" ry="26" fill="#7fa352" opacity=".5"/>
+<g stroke-linejoin="round">
+ <path d="M211 76L290 35L370 75V119L290 159L211 119Z" fill="#ffeab1"/>
+ <path d="M290 159V100L370 73V119Z" fill="#eeb672"/>
+ <path d="M200 77L245 21L320 56L281 115Z" fill="#ed7456" stroke="#b45241" stroke-width="5"/>
+ <path d="M245 21L320 56L382 80L304 41Z" fill="#ffad69"/>
+ <path d="M280 115L320 56L382 80Z" fill="#ffe5a0" stroke="#bd5542" stroke-width="5"/>
+ <path d="M215 60L292 96M228 44L305 79" stroke="#ffab75" stroke-width="5"/>
+ <path d="M312 147V115Q325 93 339 102V134Z" fill="#487568"/>
+ <circle cx="332" cy="119" r="2.5" fill="#ffdc71"/>
+ <path d="M230 94L263 110V133L230 117Z" fill="#82bead" stroke="white" stroke-width="4"/>
+ <path d="M246 102V125M230 105L263 121" stroke="white" stroke-width="3"/>
+</g>
+<use xlink:href="#bed" x="100" y="175"/><use xlink:href="#bed" x="284" y="236"/>
+<use xlink:href="#plant" x="100" y="162"/><use xlink:href="#plant" x="68" y="180"/>
+<use xlink:href="#plant" x="132" y="180"/><use xlink:href="#plant" x="100" y="198"/>
+<use xlink:href="#plant" transform="translate(261 239) scale(.38)"/><use xlink:href="#plant" transform="translate(297 226) scale(.38)"/>
+<g fill="#fff9df" stroke="#fff9df" stroke-width="3"><path d="M92 100L100 112L108 100Z"/><rect x="28" y="67" width="144" height="36" rx="18"/></g>
+<g font-family="DejaVu Sans,sans-serif" font-weight="bold" text-anchor="middle">
+<text x="100" y="90" font-size="15" fill="#205b44">Basilic prêt ✓</text>
+<rect x="247" y="9" width="98" height="28" rx="14" fill="#fff9df"/><text x="296" y="28" font-size="14" fill="#793632">Cuisine</text>
+</g>
+<use xlink:href="#flower" x="22" y="221"/><use xlink:href="#flower" x="38" y="235"/><use xlink:href="#flower" x="190" y="122"/><use xlink:href="#flower" x="375" y="196"/><use xlink:href="#flower" x="359" y="184"/>
+<ellipse cx="119" cy="286" rx="54" ry="12" fill="#87b465"/>
+<path d="M86 264Q114 200 146 264" stroke="#9f5732" stroke-width="8" fill="none"/>
+<circle cx="118" cy="258" r="20" fill="#f4573f"/><path d="M118 248l-15-10 13 3 5-9 2 9 11-3Z" fill="#277952"/>
+<path d="M73 258Q118 271 163 258L151 286Q118 298 85 286Z" fill="#e39849" stroke="#97532d" stroke-width="4"/>
+<path d="M82 270Q118 282 154 270M86 280Q118 291 150 280" fill="none" stroke="#ffce70" stroke-width="4"/>
+</svg>
