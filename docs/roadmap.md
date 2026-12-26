@@ -4,6 +4,25 @@
 
 **Décision produit.** Construire d’abord une séance de dix minutes où Miho comprend une commande, cultive un ingrédient et cuisine un plat. Vérifier ensuite qu’elle sait réemployer le français appris et qu’elle revient volontiers. Ce sont les deux critères de réussite.
 
+## P1 · Équilibrage et parcours A2 → B2
+
+**Priorité 1 décidée le 26 décembre 2026 · À réaliser.** Commencer sur les 40 leçons existantes. Le critère principal est la capacité à réutiliser une notion une semaine plus tard dans une situation inédite, sans modèle. Suivre aussi le plaisir de revenir et les corrections jugées injustes.
+
+| Ordre | Lots | Travail et vérification |
+|---|---|---|
+| 1 | M01, M08 | Vérifier la parité entre main et gh-pages. Accepter « 3ans » pour trois ans, refuser une durée erronée. Distinguer dictée et expression libre, avec quatre retours possibles (modèle, variante correcte, erreur mineure, notion à reprendre). |
+| 2 | M02, M04 | Suivre par notion la reconnaissance, la compréhension orale, l’écrit et la parole spontanée. Distinguer premier essai, aide et correction. Vérifier qu’une paire réussie ne valide ni l’écrit ni l’oral. |
+| 3 | M04, M07, M09 | Varier les phrases entre exercices. Après « J’habite ici depuis trois ans », faire parler d’un loisir à J+3 puis d’un emploi à J+7. Consigner l’aide nécessaire et le réemploi autonome. |
+| 4 | J2 | Adapter les indices et la complexité par compétence. Tester une semaine avec quatre séances de découverte et une aventure de synthèse le vendredi. Vérifier sur profils fictifs en difficulté, intermédiaire et avancé. |
+| 5 | J2, J3 | Prévoir 10 min de rappel, découverte, production, mission et bilan. Proposer ensuite 10 min de dialogue à choix puis 10 min d’histoire ou de mission réelle. Faire évoluer les demandes de Marcel de la simple consigne à la négociation d’un menu, avec indices gratuits. |
+| 6 | J3 et lots suivants | Déployer le cursus par lots FR/JA après validation du réemploi à J+7. Tester le français courant à plusieurs débits et avec plusieurs voix. Proposer des explications japonaises de 60 à 90 secondes en cas de difficulté répétée (articles, genre, prépositions, pronoms, temps, sons, registre). |
+
+**Réglage à tester.** Sur plusieurs premiers essais comparables sans aide, viser 80 à 90 % de réussite. Sous 65 %, réexpliquer en japonais. De 65 à moins de 80 %, guider davantage. Au-delà de 90 %, varier la tâche et au-delà de 95 %, retirer progressivement les indices. En l’absence de données, proposer une tâche de découverte. Conserver le droit de réessayer sans perte de ressources.
+
+**Six axes du parcours.** Autonomie quotidienne (téléphone et démarches), liens sociaux (invitations et anecdotes), français oral courant (contractions et implicite), société française (institutions et préparation civique en situation), emploi (entretien et consignes), argumentation (nuancer et synthétiser).
+
+**Cibles indicatives à terme.** 40 chapitres, 240 leçons, 2 000 à 3 000 mots et expressions, 250 histoires ou plus, 120 dialogues à embranchements et 80 missions réelles. Ajuster les volumes selon les résultats du pilote. Le nombre de leçons terminées ne suffit pas à établir un niveau B2.
+
 **État initial.** Le site actuel propose 40 leçons, 200 entrées, des voix, des révisions et des sauvegardes locales. Le commit 10d8df3 traite les durées en chiffres et le son de célébration. Le jardin et la nouvelle pédagogie restent à développer. Ce plan formalise les décisions des rounds 1 à 6. Les choix techniques, l’équilibrage chiffré du prototype et l’ordre des travaux sont des propositions à tester.
 
 ## Premier jalon · une commande jouable
@@ -74,7 +93,7 @@ Une semaine avec une personne guide le produit personnel. Elle ne permet pas d�
 | P1 | J3 · Après validation des rappels et du son | Oral guidé, dialogues à mémoire locale, révisions civiques discrètes, mode silencieux et premières missions à deux |
 | P2 | J4 · Après test des sources et dépenses de pièces | Décoration, compagnons, transformations, réputation, fêtes, collections régionales et voyages |
 | P2 | J5 · Après validation du consentement et du plafond | Journal facultatif, corrections en ligne et dialogues semi-libres, repli local testé sans réseau ni budget |
-| P3 | J6 · Après validation de plusieurs lots FR/JA | Étendre le cursus, proposer un examen blanc, vérifier la réutilisation du moteur avec un exemple Kotoba sans modifier cet autre dépôt |
+| P3 | J6 · Après validation de plusieurs lots FR/JA | Proposer un examen blanc, vérifier la réutilisation du moteur avec un exemple Kotoba sans modifier cet autre dépôt |
 
 Les horizons de progression du [jeu](jeu.md) décrivent le temps vécu par la joueuse. Les dates de livraison dépendront des tests.
 
@@ -82,6 +101,7 @@ Les horizons de progression du [jeu](jeu.md) décrivent le temps vécu par la jo
 
 | Date | Décision | Conséquence |
 |---|---|---|
+| 2026-12-26 | Équilibrage et extension du cursus en P1 | Tester le moteur sur les 40 leçons puis enrichir le parcours par lots. L’examen blanc reste en J6. |
 | 2026-12-26 | Priorité à Miho, compétences transférables et collection utile | Mesurer l’usage du français et le plaisir de fabriquer |
 | 2026-12-26 | Dialogues scénarisés et semi-libres avec mémoire | Prévoir des variantes locales et une sortie guidée |
 | 2026-12-26 | Jardin et cuisine en 2D isométrique, première expérience soignée | Valider la scène et la première commande avant extension |
