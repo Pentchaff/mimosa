@@ -47,7 +47,9 @@ figure button{position:absolute;padding:0;border-radius:30%;outline-offset:-4px!
 #actions{display:flex;gap:9px;flex-wrap:wrap}
 #actions button{flex:1 1 125px;border-radius:16px;color:white;background:#216348;box-shadow:0 4px #144637;min-height:54px;padding:10px 12px}
 #actions button.choice{background:#ffdf92;color:#533516;box-shadow:0 4px #d1994a}
-footer{font-size:.8rem;margin-top:16px;color:#596b61}
+footer{flex-wrap:wrap;font-size:.8rem;margin-top:16px;color:#596b61}
+#testSound{padding:0;text-decoration:underline}
+#audioStatus{grid-column:1/-1;font-size:.86rem;color:#634528}
 footer a{font-weight:700;padding:12px 0}
 [hidden]{display:none!important}
 .sway,.flutter,.glint,.bounce,.slice,.drop,.knife,.finish,.pulse,.lift{transform-box:fill-box;transform-origin:center}
@@ -313,78 +315,140 @@ nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
 <p id="hint" role="status"></p>
 <div id="actions"></div>
 </aside>
-<footer><span lang="ja">練習用・保存なし</span><a href="../../index.html">Leçon du jour →</a></footer>
+<footer><button id="testSound">Tester le son</button><span lang="ja">練習用・保存なし</span><a href="../../index.html">Leçon du jour →</a></footer>
+<p id="audioStatus" role="status"></p>
 </main>
 <script src="sons.js"></script>
 <script>
 const byId=id=>document.getElementById(id)
 const audioButton=byId('sound')
 const soundKey='mimosa.jardin.son'
-let enabled=true,ctx
+let enabled=true
 try{
   const saved=localStorage.getItem(soundKey)
   enabled=saved===null?JSON.parse(localStorage.getItem('miho')||'{}')?.sound!==false:saved!=='off'
 }catch{}
-const decoded=new Map(),sources=new Set()
+const samples=new Map(),mixes=new Map()
+let player,ctx,source,serial=0
+const report=message=>{byId('audioStatus').textContent=message}
 function audioUI(){
   audioButton.setAttribute('aria-pressed',String(enabled))
   audioButton.setAttribute('title',enabled?'Couper les sons':'Activer les sons')
 }
 function stopSounds(){
-  for(const source of sources){
+  serial++
+  player?.pause()
+  if(source){
     try{source.stop()}catch{}
     source.disconnect()
+    source=null
   }
-  sources.clear()
 }
 function clip(name){
-  if(!decoded.has(name)){
+  if(!samples.has(name)){
     const raw=atob(gardenClips[name])
-    const buffer=ctx.createBuffer(1,raw.length/2,24000)
-    const samples=buffer.getChannelData(0)
-    for(let i=0;i<samples.length;i++){
-      const n=raw.charCodeAt(i*2)+256*raw.charCodeAt(i*2+1)
-      samples[i]=(n>=32768?n-65536:n)/32768
-    }
-    decoded.set(name,buffer)
+    const data=new Int16Array(raw.length/2)
+    for(let i=0;i<data.length;i++)data[i]=raw.charCodeAt(i*2)+256*raw.charCodeAt(i*2+1)
+    samples.set(name,data)
   }
-  return decoded.get(name)
+  return samples.get(name)
+}
+// Un seul WAV par geste, y compris les silences entre trois coups de couteau.
+// Le lecteur peut ainsi démarrer dans le clic, sans attendre un décodage asynchrone.
+function mix(cue,still){
+  const key=cue+'-'+still
+  if(mixes.has(key))return mixes.get(key)
+  const rate=24000
+  const parts=[]
+  function play(name,delay=0,speed=1,gain=1){
+    const data=clip(name),start=Math.round(delay*rate)
+    parts.push({data,start,speed,gain,end:start+Math.ceil(data.length/speed)})
+  }
+  switch(cue){
+    case 1: play('basilic');play('basilic',.09,1.14,.6);play('panier',still ? .16 : .55);break
+    case 2: play('panier',0,.82);play('assiette',.1,1.24,.5);break
+    case 3: [1,.92,1.08].forEach((speed,i)=>play('tomate',.11+.24*i,speed));break
+    case 4: play('assiette',still?0:.25);play('basilic',still ? .13 : .65,1.13,.72);break
+    case 5: play('marcel',still?0:1.04);break
+    case 'test': play('marcel',.04);break
+    case 'hint': play('panier',0,.77,.56);break
+    default: play('panier',0,1.14,.85)
+  }
+  const pcm=new Float32Array(Math.max(...parts.map(p=>p.end)))
+  for(const {data,start,speed,gain,end} of parts){
+    for(let i=start;i<end;i++){
+      const pos=(i-start)*speed,j=Math.floor(pos),f=pos-j
+      pcm[i]+=((1-f)*data[j]+f*(data[j+1]||0))*gain/32768
+    }
+  }
+  const wav=new DataView(new ArrayBuffer(44+2*pcm.length))
+  const u32=(i,n)=>wav.setUint32(i,n,true)
+  const u16=(i,n)=>wav.setUint16(i,n,true)
+  const tag=(i,s)=>[...s].forEach((c,j)=>wav.setUint8(i+j,c.charCodeAt(0)))
+  tag(0,'RIFF');u32(4,wav.byteLength-8);tag(8,'WAVEfmt ');u32(16,16)
+  u16(20,1);u16(22,1);u32(24,rate);u32(28,2*rate);u16(32,2);u16(34,16)
+  tag(36,'data');u32(40,2*pcm.length)
+  pcm.forEach((v,i)=>wav.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,v*1.65))*32767),true))
+  const bytes=new Uint8Array(wav.buffer)
+  let raw=''
+  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192))
+  const result={url:'data:audio/wav;base64,'+btoa(raw),pcm,rate}
+  mixes.set(key,result)
+  return result
 }
 function sound(cue){
   stopSounds()
-  if(!enabled||typeof gardenClips==='undefined'||document.hidden)return
+  if(!enabled||document.hidden)return
+  const id=serial
+  const fail=()=>{if(id===serial)report('Lecture bloquée. Touche « Tester le son » pour réessayer.')}
+  if(typeof gardenClips==='undefined'){report('Sons indisponibles. Recharge la page en ligne.');return}
+  report(cue==='test'?'Test du carillon…':'')
+  const started=()=>{
+    if(id===serial&&cue==='test')report('Carillon lancé. Si tu ne l’entends pas, vérifie le volume et la sortie audio.')
+  }
+  const still=document.body.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches
+  let track
+  try{track=mix(cue,still)}catch{fail();return}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  function fallback(){
+    if(id!==serial)return
+    try{
+      ctx??=new (window.AudioContext||window.webkitAudioContext)()
+      const buffer=ctx.createBuffer(1,track.pcm.length,track.rate)
+      buffer.getChannelData(0).set(track.pcm)
+      source=ctx.createBufferSource()
+      source.buffer=buffer
+      source.connect(ctx.destination)
+      source.start()
+      if(ctx.state==='running')started()
+      else{
+        ctx.resume().then(started,fail)
+        setTimeout(()=>{if(id===serial&&ctx.state!=='running'){fail();stopSounds()}},1500)
+      }
+    }catch{fail()}
+  }
   try{
-    ctx??=new (window.AudioContext||window.webkitAudioContext)()
-    if(ctx.state!=='running')ctx.resume().catch(()=>{})
-    const still=document.body.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches
-    const now=ctx.currentTime
-    function play(name,delay=0,rate=1,volume=1){
-      const source=ctx.createBufferSource(),gain=ctx.createGain()
-      source.buffer=clip(name)
-      source.playbackRate.value=rate
-      gain.gain.value=volume
-      source.connect(gain).connect(ctx.destination)
-      source.onended=()=>{sources.delete(source);source.disconnect();gain.disconnect()}
-      sources.add(source)
-      source.start(now+delay)
+    if(!player){
+      player=new Audio()
+      player.setAttribute('playsinline','')
     }
-    switch(cue){
-      case 1: play('basilic');play('basilic',.09,1.14,.6);play('panier',still ? .16 : .55);break
-      case 2: play('panier',0,.82);play('assiette',.1,1.24,.5);break
-      case 3: [1,.92,1.08].forEach((rate,i)=>play('tomate',.11+.24*i,rate));break
-      case 4: play('assiette',still?0:.25);play('basilic',still ? .13 : .65,1.13,.72);break
-      case 5: play('marcel',still?0:1.04);break
-      case 'hint': play('panier',0,.77,.56);break
-      default: play('panier',0,1.14,.85)
-    }
-  }catch{stopSounds()} // Le jeu reste utilisable si le navigateur refuse le son.
+    player.src=track.url
+    const pending=player.play()
+    const timer=setTimeout(()=>{
+      if(id===serial&&player.currentTime===0){player.pause();fail();serial++}
+    },2200)
+    pending.then(()=>{clearTimeout(timer);started()},()=>{clearTimeout(timer);fallback()})
+  }catch{fallback()}
 }
-audioButton.onclick=()=>{
-  enabled=!enabled
-  try{localStorage.setItem(soundKey,enabled?'on':'off')}catch{}
+function setSound(on){
+  enabled=on
+  try{localStorage.setItem(soundKey,on?'on':'off')}catch{}
   audioUI()
+  report('')
   sound('test')
 }
+audioButton.onclick=()=>setSound(!enabled)
+byId('testSound').onclick=()=>setSound(true)
 audioUI()
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)stopSounds()})
 globalThis.addEventListener?.('pagehide',stopSounds)
