@@ -113,7 +113,7 @@ header{grid-column:1/-1;margin-bottom:16px}figure{grid-area:2/1/7/2;border-radiu
 nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
 }
 </style>
-<link rel="stylesheet" href="atelier.css">
+<link rel="stylesheet" href="atelier.css?v=7">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
  <g id="cultures"></g>
@@ -321,6 +321,9 @@ nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
 <button id="unlock" hidden>Ouvrir mon potager</button>
 <section id="atelier" hidden aria-label="Mon potager"></section>
 <p id="gardenStatus" role="status"></p>
+<dialog id="lesson" aria-label="Leçon du jour">
+<div><button id="backGarden">← Potager</button><strong id="earned" role="status"></strong></div>
+</dialog>
 <footer><button id="testSound">Tester le son</button><span lang="ja">ミモザの庭</span><a href="../../index.html">Leçon du jour →</a></footer>
 <p id="audioStatus" role="status"></p>
 </main>
@@ -561,6 +564,6 @@ byId('motion').onclick=()=>{
 }
 draw()
 </script>
-<script src="potager.js"></script>
-<script src="atelier.js"></script>
+<script src="potager.js?v=7"></script>
+<script src="atelier.js?v=7"></script>
 </html>

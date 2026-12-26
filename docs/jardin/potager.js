@@ -28,7 +28,31 @@ const potager=(()=>{
     for(const [arr,length] of [[s.seeds,6],[s.stock,12],[s.book,8]])require(Array.isArray(arr)&&arr.length===length&&arr.every(nat))
     require(s.plate===null||index(s.plate,8))
     require(Array.isArray(s.plots)&&s.plots.length===2&&s.plots.every(p=>p===null||index(p.crop,6)&&nat(p.ready)&&nat(p.start)))
+    if(s.study)require([s.study.cursor,s.study.balance,...Object.values(s.study.partial)].every(nat))
     return s
+  }
+  // La séance passe de session à history au bilan. Premier relevé sans rétroactivité.
+  function sync(old,{history=[],session}){
+    if(!Array.isArray(history)||history.length<(old.study?.cursor||0))return old
+    const s=structuredClone(old)
+    const ledger=s.study??={cursor:history.length,balance:0,partial:{}}
+    while(ledger.cursor<history.length){
+      const h=history[ledger.cursor++]
+      if(!index(h?.i,40)||!nat(h.total))return old
+      ledger.balance+=Math.max(0,h.total-(ledger.partial[h.i]||0))
+      ledger.partial={}
+    }
+    if(index(session?.i,40)&&session.attempts){
+      const n=Object.values(session.attempts).filter(v=>typeof v==='boolean').length
+      const previous=ledger.partial[session.i]||0
+      if(n>previous){
+        if(old.study)ledger.balance+=n-previous
+        ledger.partial[session.i]=n
+      }
+    }
+    if(JSON.stringify(old.study)===JSON.stringify(ledger))return old
+    s.rev++
+    return validate(s)
   }
   function tick(s,t){
     s.time=Math.max(s.time,t)
@@ -55,14 +79,20 @@ const potager=(()=>{
         s.stock[p.crop]+=2
         s.plots[i]=null
         break
-      case 'practice':
-        require(index(i,12)&&a.answer===i)
+      case 'redeem':case 'practice':
+        require(index(i,12))
+        if(a.type==='redeem'){
+          require(s.study?.balance>0)
+          s.study.balance--
+        }else{
+          require(a.answer===i)
+          s.practice++
+        }
         if(a.reward==='grow'){
           require(index(j,2)&&s.plots[j]?.crop===i&&s.plots[j].ready>s.time)
           s.plots[j].ready=Math.max(s.time,s.plots[j].ready-300000)
         }else if(i<6)s.seeds[i]++
         else s.stock[i]++
-        s.practice++
         break
       case 'cook':
         require(index(i,8)&&s.plate===null&&a.answer===recipes[i][3])
@@ -85,6 +115,6 @@ const potager=(()=>{
     s.rev++
     return validate(s)
   }
-  return {names,jp,minutes,recipes,day,apply,fresh,validate}
+  return {names,jp,minutes,recipes,day,apply,fresh,validate,sync}
 })()
 if(typeof module!=='undefined')module.exports=potager
