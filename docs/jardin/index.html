@@ -113,8 +113,10 @@ header{grid-column:1/-1;margin-bottom:16px}figure{grid-area:2/1/7/2;border-radiu
 nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
 }
 </style>
+<link rel="stylesheet" href="atelier.css">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
+ <g id="cultures"></g>
  <g id="tomato">
   <path d="M0-17C-29-27-30 19-2 22C27 23 32-24 0-17" fill="#d83f2f" stroke="#aa3829" stroke-width="1.6"/>
   <ellipse cx="-3" cy="-1" rx="18" ry="17" fill="#ff6043"/>
@@ -286,7 +288,7 @@ nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
   <g transform="translate(400 0) scale(-1 1)"><g class="paw"><use href="#arm"/></g></g>
   <path d="M0 216H400V314H0Z" fill="url(#cloth)"/>
   <path d="M0 216H400" stroke="#b37346" stroke-width="5"/>
-  <g transform="translate(94 190) scale(.53 .39)">
+  <g id="firstMeal" transform="translate(94 190) scale(.53 .39)">
    <use href="#china"/>
    <g transform="translate(200 155) scale(1.32)">
     <use href="#round" x="-23" y="-24"/><use href="#round" x="25" y="-20"/>
@@ -294,6 +296,7 @@ nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
    </g>
    <use href="#leaf" x="200" y="156"/>
   </g>
+  <use id="giftMeal" display="none" transform="translate(200 251) scale(2.25 1.68)"/>
   <g fill="#f25c4c" stroke="#fff" stroke-width="3">
    <path class="joy" d="M65 120C4 86 49 59 65 84C81 59 126 86 65 120Z"/>
    <path class="joy" style="--delay:1.32s" d="M331 103C286 75 319 51 331 73C348 51 376 75 331 103Z"/>
@@ -315,7 +318,10 @@ nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
 <p id="hint" role="status"></p>
 <div id="actions"></div>
 </aside>
-<footer><button id="testSound">Tester le son</button><span lang="ja">練習用・保存なし</span><a href="../../index.html">Leçon du jour →</a></footer>
+<button id="unlock" hidden>Ouvrir mon potager</button>
+<section id="atelier" hidden aria-label="Mon potager"></section>
+<p id="gardenStatus" role="status"></p>
+<footer><button id="testSound">Tester le son</button><span lang="ja">ミモザの庭</span><a href="../../index.html">Leçon du jour →</a></footer>
 <p id="audioStatus" role="status"></p>
 </main>
 <script src="sons.js"></script>
@@ -509,7 +515,7 @@ function draw(){
       button.append(art)
     }
     button.append(label)
-    button.onclick=event=>{if(stage===expected&&!(event?.detail>1))callback()}
+    button.onclick=event=>{if(stage===expected&&!(stage===5&&event?.detail>1))callback()}
     actions.append(button)
     return button
   }
@@ -531,6 +537,7 @@ function advance(){
   sound(stage)
   draw()
   byId('actions').firstElementChild.focus({preventScroll:true})
+  if(stage===5&&typeof window!=='undefined')window.dispatchEvent(new Event('served'))
   if(stage===5)byId('scene').scrollIntoView?.({block:'nearest'})
 }
 function addHerb(){
@@ -554,4 +561,6 @@ byId('motion').onclick=()=>{
 }
 draw()
 </script>
+<script src="potager.js"></script>
+<script src="atelier.js"></script>
 </html>
