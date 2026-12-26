@@ -1,0 +1,90 @@
+// Règles du potager. Les indices du catalogue sont persistants, ajouter en fin de liste.
+const potager=(()=>{
+  const names=['Basilic','Radis','Salade','Tomate','Fraise','Citrouille','Pain','Beurre','Lait','Œuf','Farine','Sucre']
+  const jp=['バジル','ラディッシュ','レタス','トマト','いちご','かぼちゃ','パン','バター','牛乳','卵','小麦粉','砂糖']
+  const minutes=[1,5,15,60,180,480]
+  const recipes=[
+    ['Tomates au basilic',[3,0],'Coupe la tomate puis ajoute les feuilles.','Couper la tomate','Mixer les feuilles'],
+    ['Tartine aux radis',[6,7,1],'Étale le beurre avant de garnir le pain de radis.','Beurrer le pain','Garnir le pain'],
+    ['Salade composée',[2,1,3],'Mélange les trois légumes dans un saladier.','Mélanger les légumes','Faire bouillir les légumes'],
+    ['Soupe de citrouille',[5,8],'Fais cuire la citrouille dans le lait avant de mixer.','Faire cuire la citrouille','Mixer la citrouille crue'],
+    ['Fraises au sucre',[4,11],'Saupoudre légèrement les fraises de sucre.','Ajouter un peu de sucre','Verser tout le sucre'],
+    ['Crêpe',[10,9,8],'Le premier côté est doré. Retourne la crêpe.','La cuire de l’autre côté','La plier en quatre'],
+    ['Pain perdu',[6,9,8,7],'Trempe le pain dans le mélange avant de le faire dorer.','Tremper le pain','Faire dorer le pain'],
+    ['Omelette au basilic',[9,0,7],'Bats les œufs avant de les verser dans la poêle.','Fouetter les œufs','Verser les œufs entiers']
+  ]
+  function day(t){
+    const d=new Date(t)
+    return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()
+  }
+  const fresh=t=>({schema:1,rev:0,day:day(t),time:t,seeds:minutes.map(()=>1),plots:[null,null],
+    stock:names.map((_,i)=>+(i===0||i>=6)),book:recipes.map((_,i)=>+(i===0)),
+    plate:null,coins:0,pot:false,practice:0})
+  const nat=n=>Number.isSafeInteger(n)&&n>=0
+  const index=(i,n)=>nat(i)&&i<n
+  function require(ok){if(!ok)throw Error('Action indisponible')}
+  function validate(s){
+    require(s.schema===1&&[s.rev,s.time,s.day,s.coins,s.practice].every(nat)&&typeof s.pot==='boolean')
+    for(const [arr,length] of [[s.seeds,6],[s.stock,12],[s.book,8]])require(Array.isArray(arr)&&arr.length===length&&arr.every(nat))
+    require(s.plate===null||index(s.plate,8))
+    require(Array.isArray(s.plots)&&s.plots.length===2&&s.plots.every(p=>p===null||index(p.crop,6)&&nat(p.ready)&&nat(p.start)))
+    return s
+  }
+  function tick(s,t){
+    s.time=Math.max(s.time,t)
+    const today=day(s.time)
+    if(today>s.day){
+      for(let i=6;i<12;i++)s.stock[i]=Math.max(1,s.stock[i])
+      s.day=today
+    }
+  }
+  function apply(old,a,t){
+    const s=structuredClone(validate(old))
+    require(a.rev===s.rev)
+    tick(s,t)
+    const {i,j}=a,p=s.plots[i]
+    switch(a.type){
+      case 'tick':break
+      case 'sow':
+        require(index(i,2)&&!p&&index(j,6)&&s.seeds[j]>0)
+        s.seeds[j]--
+        s.plots[i]={crop:j,start:s.time,ready:s.time+minutes[j]*60000}
+        break
+      case 'pick':
+        require(index(i,2)&&p&&s.time>=p.ready)
+        s.stock[p.crop]+=2
+        s.plots[i]=null
+        break
+      case 'practice':
+        require(index(i,12)&&a.answer===i)
+        if(a.reward==='grow'){
+          require(index(j,2)&&s.plots[j]?.crop===i&&s.plots[j].ready>s.time)
+          s.plots[j].ready=Math.max(s.time,s.plots[j].ready-300000)
+        }else if(i<6)s.seeds[i]++
+        else s.stock[i]++
+        s.practice++
+        break
+      case 'cook':
+        require(index(i,8)&&s.plate===null&&a.answer===recipes[i][3])
+        for(const k of recipes[i][1]){require(s.stock[k]>0);s.stock[k]--}
+        s.book[i]++
+        s.plate=i
+        break
+      case 'sell':case 'give':
+        require(index(i,8)&&s.plate===i)
+        if(a.type==='sell')s.coins+=5
+        s.plate=null
+        break
+      case 'pot':
+        require(s.coins>=10&&!s.pot)
+        s.coins-=10
+        s.pot=true
+        break
+      default:require(false)
+    }
+    s.rev++
+    return validate(s)
+  }
+  return {names,jp,minutes,recipes,day,apply,fresh,validate}
+})()
+if(typeof module!=='undefined')module.exports=potager

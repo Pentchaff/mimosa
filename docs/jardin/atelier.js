@@ -1,0 +1,264 @@
+;(()=>{
+const {names,jp,minutes,recipes,day,apply,fresh,validate}=potager
+const root=byId('atelier'),unlock=byId('unlock'),main=document.querySelector('main')
+const use=(id,x=0,y=0,scale=1)=>`<use href="#${id}" transform="translate(${x} ${y}) scale(${scale})"/>`
+const art=(id,cls='')=>`<svg class="art ${cls}" viewBox="-34 -34 68 68" aria-hidden="true">${use(id)}</svg>`
+const icons=[
+ use('leaf',0,0,1.3),
+ '<path d="M0 17q9 6 2 13" fill="none" stroke="#ab5945" stroke-width="2"/><circle r="17" cy="5" fill="#ee4762"/><path d="M-15 12Q0 20 15 12Q0 33-15 12" fill="#fff1d5"/>'+use('sprig',0,-6,.5),
+ '<circle r="23" fill="#5caa4b"/><circle r="16" cx="-10" cy="-7" fill="#8ecd54"/><circle cx="10" cy="-10" r="15" fill="#a1dc6b"/><path d="M-20 3Q0 8 14-13Q19 17-4 21Z" fill="#c0e885"/>',
+ use('tomato'),
+ '<path d="M0 26C-9 24-34-15-12-18Q0-22 12-18C34-15 9 24 0 26" fill="#eb4454"/><path d="M-19-21L-6-18L0-27L7-18L19-22L11-13L1-8L-6-14Z" fill="#388054"/><path d="M-10-5v3M2-3v3M10-7v3M-4 8v3M6 6v3" stroke="#ffe5a3" stroke-width="3" stroke-linecap="round"/>',
+ '<path d="M0-10L4-26" stroke="#547541" stroke-width="8"/><ellipse rx="29" ry="20" cy="3" fill="#eb7824"/><ellipse rx="14" ry="21" cy="3" fill="#ffae30" stroke="#da651c" stroke-width="2"/>',
+ '<rect x="-25" y="-16" width="50" height="32" rx="16" fill="#d88838"/><path d="M-11-14l-5 13M3-14L-2 0M17-13L12 0" stroke="#ffe1a2" stroke-width="6" stroke-linecap="round"/>',
+ '<path d="M-25-9L4-21L26-11V9L-5 22L-25 11Z" fill="#edac33"/><path d="M-25-9L4-21L26-11L-5 3Z" fill="#ffec84"/><path d="M-25-9L-5 3V22L-25 11" fill="#ffda58"/>',
+ '<path d="M-10-23H10V-13L16-3V23H-16V-3L-10-13Z" fill="#fff" stroke="#6396a3" stroke-width="2"/><path d="M-11-23H11M-15 8H15" stroke="#4f9aba" stroke-width="9"/>',
+ '<path d="M0-25C-17-25-33 24 0 24S17-25 0-25" fill="#ffdfae" stroke="#c08758" stroke-width="2"/><ellipse cx="-6" cy="-5" rx="4" ry="9" fill="#fff4d8"/>',
+ '<path d="M-16-23H16L12-14L21 20Q0 27-21 20L-12-14Z" fill="#ecc287" stroke="#bc8453" stroke-width="2"/><path d="M-13-14H13" stroke="#a95933" stroke-width="4"/><ellipse cy="5" rx="13" ry="11" fill="#fff2ca"/>',
+ '<path d="M0-23L22-12V12L0 24L-22 12V-12Z" fill="#d4e5ee" stroke="#8aaaba" stroke-width="2"/><path d="M0-23L22-12L0 0L-22-12Z" fill="white"/><path d="M0 0V24L22 12V-12" fill="#b9d2e3"/>'
+]
+const plate='<circle cy="2" r="31" fill="#ead7b3"/><circle r="30" fill="#fffef5" stroke="#42847c" stroke-width="2"/><circle r="23" fill="#f3ebd2"/>'
+const dishes=[
+ use('round',-7,-4,.45)+use('round',7,5,.45)+use('leaf',2,0,.5),
+ use('food6',0,0,.9)+[-12,0,12].map(x=>use('food1',x,0,.36)).join(''),
+ use('food2',0,0,.9)+use('food1',-10,5,.5)+use('food3',10,-5,.49),
+ '<circle r="22" fill="#ef852d"/><path d="M12 3C9 21-21 10-13-7Q-5-19 9-9Q15 2 0 3" fill="none" stroke="#ffdf9e" stroke-width="3"/>'+use('leaf',-3,-4,.35),
+ use('food4',-8,-4,.58)+use('food4',10,-3,.58)+use('food4',0,10,.55)+use('food11',5,1,.28),
+ '<path d="M-22 5A23 23 0 0 0 22 5L0-18Z" fill="#bc642b"/><path d="M-22 1Q-4 26 22 2L0-19Z" fill="#fac46c"/><path d="M-18-1L-1 8L0-19" fill="#ffdf9f"/>',
+ '<rect x="-17" y="-16" width="34" height="34" rx="8" fill="#9f532a"/><rect x="-13" y="-13" width="26" height="27" rx="6" fill="#e79b48"/>'+use('food7',1,-1,.35),
+ '<path d="M-22 4Q-9-30 22-5Q13 27-22 4" fill="#f6ad30"/><path d="M-20 1Q-6-21 21-6Q3 10-20 1" fill="#ffdc57"/>'+use('leaf',2,-2,.45)
+]
+byId('cultures').innerHTML=icons.map((v,i)=>`<g id="food${i}">${v}</g>`).join('')+dishes.map((v,i)=>`<g id="meal${i}">${plate+v}</g>`).join('')
+// Une transaction relit la révision avant de modifier le stock. Aucun accès à miho.
+let db,state,view='garden',selected=0,busy=false,message='',quiz=null
+const openDB=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('mimosa.potager',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('jeu')
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+})
+function transaction(action){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('jeu','readwrite'),store=tx.objectStore('jeu'),req=store.get('garden')
+    let result
+    req.onsuccess=()=>{
+      try{
+        const old=req.result,now=Date.now()
+        if(old)validate(old)
+        if(action?.type==='unlock'){
+          result=old||fresh(now)
+          if(!old)store.put(result,'garden')
+        }else if(action){
+          result=apply(old,action,now)
+          store.put(result,'garden')
+        }else if(old&&(day(now)>old.day||old.plots.some(p=>p&&old.time<p.ready&&p.ready<=now))){
+          result=apply(old,{type:'tick',rev:old.rev},now)
+          store.put(result,'garden')
+        }else result=old
+      }catch{tx.abort()}
+    }
+    tx.oncomplete=()=>resolve(result)
+    tx.onabort=()=>reject(tx.error||Error('Conflit'))
+  })
+}
+function warning(){
+  byId('gardenStatus').textContent='Sauvegarde indisponible. Réessaie après avoir vérifié le stockage du navigateur.'
+}
+async function refresh(){
+  db=await openDB
+  state=await transaction()
+  return state
+}
+async function reward(){
+  try{
+    db=await openDB
+    const first=!state
+    state=await transaction({type:'unlock'})
+    unlock.hidden=false
+    unlock.textContent=first?'Recevoir mes six graines et ouvrir le potager':'Retrouver mon potager'
+  }catch{warning()}
+}
+function go(next,i=0,note=''){
+  view=next;selected=i;message=note
+  main.classList.add('free')
+  main.classList.toggle('gift',next==='gift')
+  show('firstMeal',next!=='gift')
+  show('giftMeal',next==='gift')
+  if(next==='gift'){
+    byId('giftMeal').setAttribute('href','#meal'+i)
+    show('garden',false)
+    show('table',true)
+    show('reaction',true)
+    show('board',false)
+    show('dish',false)
+    for(const id of ['plant','basket','kitchen','soil','cutTomato','addHerb'])byId(id).hidden=true
+  }
+  root.hidden=false
+  render()
+  window.scrollTo(0,0)
+}
+async function commit(action,next,note,cue=0,i=0){
+  if(busy)return
+  busy=true
+  try{
+    state=await transaction({...action,rev:state.rev})
+    byId('gardenStatus').textContent=''
+    sound(cue)
+    go(next,i,note)
+  }catch{
+    try{await refresh();go('garden',0,'Action non enregistrée. Le jardin a été actualisé.')}
+    catch{warning()}
+  }finally{busy=false}
+}
+function countdown(p){
+  const secs=Math.ceil((p.ready-Math.max(Date.now(),state.time))/1000)
+  if(secs<=0)return 'Récolter × 2'
+  if(secs<60)return secs+' s'
+  if(secs<3600)return Math.floor(secs/60)+' min '+secs%60+' s'
+  return Math.floor(secs/3600)+' h '+Math.floor(secs/60)%60+' min'
+}
+function bed(p,i){
+  const x=i?284:100,y=i?236:175
+  if(!p)return `<g transform="translate(${x} ${y})"><circle r="15" fill="#fff7db"/><path d="M-7 0H7M0-7V7" stroke="#326344" stroke-width="4" stroke-linecap="round"/></g>`
+  const t=Math.max(Date.now(),state.time),ripe=t>=p.ready
+  const scale=ripe ? .94 : t<(p.start+p.ready)/2 ? .43 : .7
+  return `<g transform="translate(${x} ${y})">${[-27,24].map((dx,n)=>`<g transform="translate(${dx} ${n?9:-3}) scale(${scale})"><use href="#sprig" class="sway ${n?'late':''}"/>${ripe?use('food'+p.crop,0,-11,.82):''}</g>`).join('')}${ripe?use('star',0,-51):''}</g>`
+}
+const button=(cmd,label,cls='')=>`<button type="button" class="${cls}" data-cmd="${cmd}">${label}</button>`
+const item=(i,value)=>`<span class="tag ${value?'':'missing'}">${art('food'+i)}${names[i]} × ${value}</span>`
+const canCook=i=>recipes[i][1].every(k=>state.stock[k]>0)
+function garden(){
+  const s=state
+  return `<div class="gardenView">
+  <svg viewBox="0 0 400 314" aria-hidden="true"><use href="#trug"/><g id="beds">${s.plots.map(bed).join('')}</g>
+  ${s.pot?'<g transform="translate(187 94)"><path d="M-15 0H15L10 21H-10Z" fill="#358f91"/>'+use('sprig',0,2,.72)+use('star',0,-24,.7)+'</g>':''}</svg>
+  <button id="leftBed" data-cmd="bed:0" aria-label="Parcelle de gauche"></button>
+  <button id="rightBed" data-cmd="bed:1" aria-label="Parcelle de droite"></button>
+  <button id="hut" data-cmd="book" aria-label="Ma cuisine"></button>
+  <button id="provisions" data-cmd="stock" aria-label="Mes ingrédients"></button>
+  </div><div class="pair">${s.plots.map((p,i)=>button('bed:'+i,(p?names[p.crop]:'Parcelle '+(i+1))+'<small id="clock'+i+'">'+(p?countdown(p):'Choisir une graine')+'</small>','tile')).join('')}</div>
+  <div class="paper"><b>Louis · Le maraîcher</b><p>${!s.plots.some(Boolean)?'Plante un radis. Une question de français suffit pour le récolter tout de suite !':'Les plantes continuent de pousser quand tu quittes le jardin. Touche une parcelle pour gagner du temps.'}</p></div>
+  ${s.plate===null&&canCook(5)?button('recipe:5','Préparer une crêpe maintenant','wide primary'):''}
+  ${!s.pot?button('pot','Pot turquoise · 10 pièces','wide'):''}
+  ${button('replay','Rejouer la commande de Marcel','wide minor')}`
+}
+function plot(i){
+  const p=state.plots[i]
+  if(!p)return `<h2>Parcelle ${i+1}</h2><p>Une graine donne deux ingrédients.</p><div class="tiles">${minutes.map((m,k)=>button((state.seeds[k]?'sow:':'seed:')+k,art('food'+k)+names[k]+'<small>'+(m<60?m+' min':m/60+' h')+' · × '+state.seeds[k]+'</small><small>'+(state.seeds[k]?'Planter':'Gagner une graine')+'</small>','tile')).join('')}</div>`
+  const ready=countdown(p)==='Récolter × 2'
+  return `<div class="paper">${art('food'+p.crop,'heroArt')}<h2>${names[p.crop]}</h2><p id="timeLeft">${ready?'La récolte est prête !':countdown(p)}</p>
+  ${ready?button('pick:'+i,'Récolter × 2','wide primary'):button('grow:'+i,'Réviser pour gagner 5 min','wide primary')}</div>`
+}
+function book(){
+  return `<h2>Mon livre de recettes</h2><p>Prépare un plat pour révéler son illustration.</p><div class="pair plates">${recipes.map(([name],i)=>button('recipe:'+i,art('meal'+i,state.book[i]?'':'unknown')+name+'<small>'+(state.book[i]?'✓ '+state.book[i]+' fois':'À découvrir')+'</small><small>'+(canCook(i)?'Ingrédients réunis':'Voir les ingrédients')+'</small>','tile')).join('')}</div>`
+}
+function recipe(i){
+  const [name,items,task,correct,wrong]=recipes[i]
+  const choices=(i+state.book[i])%2?[wrong,correct]:[correct,wrong]
+  return `<div class="paper"><h2>${name}</h2><div class="details">${items.map(k=>item(k,state.stock[k])).join('')}</div>
+  <p>Il faut une unité de chaque ingrédient.</p>
+  ${!canCook(i)?items.filter(k=>!state.stock[k]).map(k=>button(k<6?'garden':'refill:'+k,(k<6?'Cultiver · ':'Réviser pour obtenir · ')+names[k],'wide')).join(''):state.plate!==null?'Libère d’abord ton assiette.':
+  '<p><b>'+task+'</b></p><p>Quel geste fais-tu en premier ?</p>'+choices.map(c=>button(c===correct?'cook':'retry',c,'wide gold')).join('')}</div>`
+}
+function stock(){
+  return '<h2>Mon panier</h2><p>Les provisions épuisées reviennent demain. Tu peux aussi les gagner en révisant.</p>'+
+    ['Cultures · gagner une graine','Provisions · obtenir une unité'].map((title,n)=>'<h3>'+title+'</h3><div class="tiles">'+names.slice(n*6,n*6+6).map((label,k)=>{
+      const i=n*6+k
+      return button((n?'refill:':'seed:')+i,art('food'+i)+label+' × '+state.stock[i]+(n?'':'<small>Graines × '+state.seeds[i]+'</small>'),'tile')
+    }).join('')+'</div>').join('')
+}
+function plateView(){
+  const i=state.plate
+  return `<div class="paper"><h2>${recipes[i][0]}</h2>${art('meal'+i,'heroArt finish')}<p>La recette est dans ton livre. Que fais-tu du plat ?</p>
+   ${button('sell','Vendre · +5 pièces','wide primary')}${button('give','Offrir à Marcel','wide gold')}</div>`
+}
+function challenge(){
+  const {i,reward}=quiz
+  const options=[i,(i+1+state.practice%4)%12,(i+6+state.practice%5)%12]
+  for(let n=0;n<(i+state.practice)%3;n++)options.push(options.shift())
+  return `<div class="paper"><b>Louis · ${reward==='grow'?'Gagner 5 minutes':i<6?'Gagner une graine':'Remplir le panier'}</b>
+  <p>Comment dit-on ce mot en français ?</p><p class="quiz" lang="ja">${jp[i]}</p>
+  ${options.map(k=>button('answer:'+k,names[k],'wide gold')).join('')}</div>`
+}
+function render(){
+  const tabs=[['garden','Potager'],['book','Recettes'],['stock','Panier']]
+  const screen={garden,book,stock,plot,recipe,plate:plateView,quiz:challenge,
+    gift:()=>'<div class="paper"><b>Marcel · Le chef</b><p>'+[
+      'Les tomates et le basilic vont si bien ensemble !','Le croquant des radis sur le pain beurré, quel délice !','Les légumes sont bien frais, merci !','Cette soupe est toute douce. Elle me réchauffe !','Juste ce qu’il faut de sucre, bravo !','Une crêpe dorée des deux côtés, comme je les aime !','Le pain est moelleux au milieu et croustillant sur les bords !','Le basilic parfume très bien cette omelette !'
+    ][selected]+'</p></div>'+button('garden','Retour au potager','wide primary')}[view]
+  root.innerHTML=`<div class="bar"><b>${state.book.filter(Boolean).length} / 8 recettes</b><b>${state.coins} pièces</b></div>
+    <div class="tabs">${tabs.map(([id,name])=>button(id,name,id===view?'active':'')).join('')}</div>
+    <div role="status">${message?'<p class="notice">'+message+'</p>':''}</div>
+    ${state.plate!==null&&view!=='plate'?button('plate','Servir · '+recipes[state.plate][0],'gold wide'):''}
+    ${screen(selected)}
+    ${view==='recipe'?button('book','Retour au livre','minor wide'):view==='plot'||view==='quiz'?button('garden','Retour au potager','minor wide'):''}
+    <small class="fallback">Sauvegarde sur cet appareil · この端末に保存</small>`
+}
+function dispatch(cmd){
+  const [type,id]=cmd.split(':'),i=Number(id)
+  if(['garden','book','stock','plate','recipe'].includes(type)){sound(0);go(type,i);return}
+  if(type==='bed'){sound(0);go('plot',i);return}
+  if(type==='replay'){
+    main.classList.remove('free','gift')
+    root.hidden=true
+    unlock.hidden=false
+    stage=0
+    draw()
+    window.scrollTo(0,0)
+    return
+  }
+  if(type==='sow')return commit({type,i:selected,j:i},'garden',names[i]+' · La graine est en terre !',1)
+  if(type==='pick')return commit({type,i},'garden',names[state.plots[i].crop]+' × 2 dans le panier !',1)
+  if(['seed','grow','refill'].includes(type)){
+    quiz={i:type==='grow'?state.plots[i].crop:i,reward:type,j:i,origin:view,from:selected}
+    go('quiz')
+    return
+  }
+  if(type==='answer'){
+    if(i!==quiz.i){sound('hint');go('quiz',0,'Encore un essai ! Le mot commence par « '+names[quiz.i][0]+' ».');return}
+    const {reward,origin,from}=quiz
+    const note=names[i]+' · '+(reward==='grow'?'Pousse accélérée !':reward==='seed'?'Une graine gagnée !':'Une unité ajoutée !')
+    return commit({type:'practice',...quiz,answer:i},origin,note,5,from)
+  }
+  if(type==='retry'){sound('hint');go('recipe',selected,'Relis la consigne. Tu gardes tous tes ingrédients.');return}
+  if(type==='cook')return commit({type,i:selected,answer:recipes[selected][3]},'plate',state.book[selected]?'Bon appétit !':'Nouvelle recette découverte !',4)
+  if(type==='sell')return commit({type,i:state.plate},'garden','Plat vendu · +5 pièces')
+  if(type==='give')return commit({type,i:state.plate},'gift','',5,state.plate)
+  if(type==='pot'){
+    if(state.coins<10){go('garden',0,'Vends un plat pour 5 pièces. Il te manque '+(10-state.coins)+' pièces.');return}
+    return commit({type},'garden','Ton pot turquoise décore le jardin !',5)
+  }
+}
+root.onclick=e=>{
+  const el=e.target.closest('button[data-cmd]')
+  if(el&&!busy)dispatch(el.dataset.cmd)
+}
+unlock.onclick=async()=>{
+  try{await refresh();go('garden',0,'La recette de Marcel est dans ton livre. Retrouve tes graines et tes provisions dans le panier.')}
+  catch{warning()}
+}
+function updateTimes(){
+  if(!state||busy||root.hidden||document.hidden)return
+  const now=Date.now()
+  if(day(now)>state.day||state.plots.some(p=>p&&state.time<p.ready&&p.ready<=now)){
+    busy=true
+    refresh().then(()=>{if(view==='quiz'&&quiz.reward==='grow'&&state.plots[quiz.j]?.ready<=state.time)go('plot',quiz.j,'La récolte est prête !');else if(view!=='quiz')render()}).catch(warning).finally(()=>busy=false)
+    return
+  }
+  state.plots.forEach((p,i)=>{
+    if(!p)return
+    const clock=byId('clock'+i)||(i===selected&&byId('timeLeft'))
+    if(clock&&p.ready>state.time)clock.textContent=countdown(p)
+  })
+}
+setInterval(updateTimes,1000)
+document.addEventListener('visibilitychange',updateTimes)
+window.addEventListener('served',reward)
+refresh().then(s=>{
+  if(s){
+    unlock.hidden=false
+    unlock.textContent='Retrouver mon potager'
+    if(stage===0)go('garden')
+  }
+}).catch(warning)
+})()

@@ -1,0 +1,44 @@
+#unlock{display:block;width:100%;background:#ffdf92;color:#523713;border-radius:16px;margin:16px 0 0;grid-column:1/-1}
+.free>nav,.free>.order,.free>figure,.free>.pantry,.free>aside,.free>#unlock{display:none!important}
+main.free{display:block;max-width:520px;padding-top:15px}
+#atelier{margin-top:14px}
+#atelier h2,#atelier h3{margin:.6em 0 .4em}
+#atelier h2{font:700 1.45rem Georgia,serif}
+#atelier h3{font-size:1rem}
+#atelier p{margin:.5em 0}
+#atelier button{border-radius:14px;background:#fffef8;box-shadow:0 2px 0 #e5d8b7;font-size:.93rem;line-height:1.23;min-width:0}
+#atelier button:active{box-shadow:none}
+#atelier button.active,#atelier .primary{background:#206247;color:white;box-shadow:0 3px #123e30}
+#atelier .gold{background:#ffe19c;color:#714318}
+#atelier .tabs,.pair,.tiles{display:grid;gap:9px;margin:10px 0}
+#atelier .tabs,.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#atelier .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.88rem;flex-wrap:wrap}
+#atelier .art{width:50px;height:50px;max-width:100%;flex:none}
+#atelier .plates .art{width:90px;height:70px}
+#atelier .unknown{filter:grayscale(1);opacity:.55}
+#atelier button.tile{flex-direction:column;text-align:center;gap:4px;padding:10px 4px}
+#atelier small{display:block;font-size:.8rem;font-weight:500}
+#atelier .wide{width:100%;margin:6px 0}
+#atelier .paper{background:#fffdf6;border:1px solid #ece1c8;border-radius:20px;padding:14px;margin:12px 0}
+#atelier .paper .heroArt{width:160px;height:125px;margin:auto}
+#atelier .notice{font-size:.93rem;color:#764218;background:#ffebc0;border-radius:14px;padding:10px 13px}
+#atelier .gardenView{background:#c6e199 url(jardin.svg?v=2) center/cover;aspect-ratio:400/314;position:relative;overflow:hidden;border-radius:20px}
+#atelier .gardenView>svg{height:100%;width:100%}
+#atelier .gardenView button{position:absolute;background:transparent;box-shadow:none;min-height:0}
+#atelier #leftBed{left:4%;top:26%;width:41%;height:45%}
+#atelier #rightBed{left:51%;top:53%;width:42%;height:40%}
+#atelier #hut{right:3%;top:3%;width:46%;height:48%}
+#atelier #provisions{left:14%;bottom:2%;width:30%;height:25%}
+#atelier .details{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0}
+#atelier .tag{display:flex;align-items:center;gap:5px;background:#e3eed4;padding:4px 8px;border-radius:12px;font-size:.87rem}
+#atelier .missing{background:#ffdfd0;color:#832e17}
+#atelier .tag .art{width:28px;height:28px}
+#atelier button:disabled{cursor:default;opacity:.65}
+#atelier .quiz{font-size:1.3rem;text-align:center;font-weight:700}
+#atelier .minor{background:none;box-shadow:none;text-decoration:underline;font-weight:500}
+#atelier .fallback{display:block;text-align:center;font-size:.85rem}
+@media(max-width:355px){#atelier .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#atelier .tabs button{font-size:.84rem;padding:5px}}
+main.free.gift>figure#scene{display:block!important;margin-top:12px;border-radius:20px}
+#gardenStatus{grid-column:1/-1}
+#gardenStatus:empty{display:none}
