@@ -60,3 +60,7 @@ Pour tester les gestes du jardin, exécuter `python3 tests/jardin.py` avec Playw
 La terrasse de Marcel utilise menu et order dans potager.js, ainsi que episodes dans atelier.js. Conserver leur ordre, car les dates locales de deliveries identifient les souvenirs par leur position. Seule l’action deliver valide une commande. Tester avec python3 tests/terrasse.py et node tests/potager.mjs.
 
 Dans atelier.js, kitchen(i) produit la scène SVG de plateView après la sauvegarde du plat. Garder les scènes et les sons dish alignés sur les indices de potager.recipes. Le bouton watchCook rejoue uniquement la présentation. Les animations sont dans atelier.css et mix dans index.html. Toujours vérifier le rendu statique avec les animations coupées.
+
+## Correction écrite P1
+
+Dans index.html, l’étape historique dictate affiche writingBox et propose expression libre ou dictée. assessPhrase compare la saisie aux modèles et à otherWays dans l’ordre de D. Le verdict compare ouvre une autoévaluation sans note. Dans session.attempts, cette valeur compte pour le jardin, seuls les booléens entrent dans le score. finishDay conserve compared et writing (premier et dernier verdict, mode, aide), sans le texte. Garder potager.sync compatible avec ces deux formats. Lancer node tests/progression.mjs, node tests/potager.mjs et les tests Playwright ecriture.py, reprise.py et integration.py. Vérifier les empreintes Git de l’index complet sur les deux branches, y compris les voix.

@@ -6,7 +6,7 @@
 
 ## P1 · Équilibrage et parcours A2 → B2
 
-**Priorité 1 décidée le 26 décembre 2026 · À réaliser.** Commencer sur les 40 leçons existantes. Le critère principal est la capacité à réutiliser une notion une semaine plus tard dans une situation inédite, sans modèle. Suivre aussi le plaisir de revenir et les corrections jugées injustes.
+**Priorité 1 décidée le 26 décembre 2026 · Étape 1 livrée (17ba359), étape 2 à poursuivre.** Commencer sur les 40 leçons existantes. Le critère principal est la capacité à réutiliser une notion une semaine plus tard dans une situation inédite, sans modèle. Suivre aussi le plaisir de revenir et les corrections jugées injustes.
 
 | Ordre | Lots | Travail et vérification |
 |---|---|---|
@@ -31,7 +31,7 @@ Chaque ligne peut servir de lot de travail. Les numéros sont internes au plan. 
 
 | Lot | Dépend de | Travail | Critère de sortie | État |
 |---|---|---|---|---|
-| M01 | — | Capturer le comportement actuel avec profil fictif, ancienne sauvegarde et session interrompue | Reprendre une leçon, accepter « 3ans », rejeter une durée fausse, vérifier son et XP uniques | Tests Node OK · 14fb033 · navigateur à vérifier |
+| M01 | — | Capturer le comportement actuel avec profil fictif, ancienne sauvegarde et session interrompue | Reprendre une leçon, accepter « 3ans », rejeter une durée fausse, vérifier son et XP uniques | Node et Chromium OK · 17ba359 |
 | M02 | M01 | Introduire identifiants stables et migration versionnée | Deux migrations donnent le même résultat, export relisible, original récupérable | Conversion testée · 9fbd4f3 · intégration à faire |
 | M03 | M01 | Produire la scène de référence du jardin, du panier et de la cuisine | Sur téléphone, reconnaître la culture mûre et trouver la leçon sans explication | [Essai interactif](jardin/index.html) · 0956d80 · à observer sur téléphone |
 | M04 | M02 | Isoler les observations pédagogiques et adapter la leçon du marché | Distinguer premier essai, aide et modalité, accepter les variantes FR/JA prévues | À faire |
@@ -119,3 +119,12 @@ Tests Node des huit plats, des absences et du service unique. Parcours Chromium 
 **M06 · Huit préparations animées · 28d7088.** Une bonne réponse lance une scène SVG propre au plat. Le bouton « Revoir le geste » rejoue le mouvement et son mixage sans consommer de ressources. Le service est immédiat et le mode à mouvement réduit montre directement le plat. Les sons réutilisent les échantillons du jardin.
 
 Contrôles Node et Chromium, huit livraisons avec relecture à 320 et 430 px, mode statique système et manuel, inspection visuelle des huit scènes, tests potager, jardin et sons. L’écoute des nouveaux mixages sur Safari reste à vérifier.
+
+
+### P1 · Étape 1 · Correction écrite · 17ba359
+
+Les 40 leçons proposent une expression libre et une dictée. Pour chaque modèle, au moins une variante relue est acceptée en expression libre. Les retours distinguent la phrase attendue, une reformulation, un détail à corriger et une notion à reprendre. Les formulations inconnues passent en comparaison guidée sans pénalité automatique et sans point de maîtrise. Le jardin conserve la récompense d’effort. Les variantes sont explicites, la couverture des formulations reste partielle.
+
+Vérifications Node sur les 40 paires modèle et variante, les durées et les anciennes sauvegardes. Chromium à 320 px pour les deux modes, à 360 et 1280 px pour la reprise après erreur, les XP et le carillon. Intégration avec le potager testée. Voix, carillon et bruitages identiques à ceux de main avant modification. Même index complet publié sur gh-pages. Safari et appréciation par Miho restent à vérifier.
+
+Prochaine étape P1 · généraliser les observations à chaque notion et distinguer reconnaissance, écoute, écrit et expression orale. Les premiers et derniers retours écrits sont enregistrés avec le mode et l’aide dans history. Ils ne suffisent pas à conclure à une maîtrise.
