@@ -113,7 +113,7 @@ header{grid-column:1/-1;margin-bottom:16px}figure{grid-area:2/1/7/2;border-radiu
 nav,.order,.pantry,aside,footer{grid-column:2}.order{border-radius:20px}
 }
 </style>
-<link rel="stylesheet" href="atelier.css?v=8">
+<link rel="stylesheet" href="atelier.css?v=9">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
  <g id="cultures"></g>
@@ -373,7 +373,15 @@ function mix(cue,still){
     const data=clip(name),start=Math.round(delay*rate)
     parts.push({data,start,speed,gain,end:start+Math.ceil(data.length/speed)})
   }
-  switch(cue){
+  if(String(cue).startsWith('dish')){
+    const dish=Number(cue.slice(4))
+    if(!still){
+      if(dish===0)[.16,.39,.62].forEach(t=>play('tomate',t,1.04,.72))
+      else if(dish===5){play('panier',.12,1.25,.58);play('panier',.95,.85,.72)}
+      else [0,.24,.48].forEach((t,k)=>play('basilic',t+.12,.85+.16*k,.53))
+    }
+    play('assiette',still?0:1.35,1,.86)
+  }else switch(cue){
     case 1: play('basilic');play('basilic',.09,1.14,.6);play('panier',still ? .16 : .55);break
     case 2: play('panier',0,.82);play('assiette',.1,1.24,.5);break
     case 3: [1,.92,1.08].forEach((speed,i)=>play('tomate',.11+.24*i,speed));break
@@ -565,5 +573,5 @@ byId('motion').onclick=()=>{
 draw()
 </script>
 <script src="potager.js?v=8"></script>
-<script src="atelier.js?v=8"></script>
+<script src="atelier.js?v=9"></script>
 </html>

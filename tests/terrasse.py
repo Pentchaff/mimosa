@@ -34,6 +34,27 @@ with sync_playwright() as pw:
             page.locator('.letter').wait_for()
         tap('recipe:'+str(dish))
         tap('cook')
+        scene = page.locator('.cooking')
+        scene.wait_for()
+        fit()
+        before = page.locator('.bar').inner_text()
+        tap('watchCook')
+        assert scene.evaluate('''svg => {
+          const animations = svg.getAnimations({subtree:true})
+          if(!animations.some(a=>a.animationName==='kitchenIn'))return false
+          animations.forEach(a=>a.finish())
+          return getComputedStyle(svg.querySelector('.finishedMeal')).opacity==='1' &&
+            getComputedStyle(svg.querySelector('.prepScene')).opacity==='0'
+        }''')
+        if not k:
+            page.emulate_media(reduced_motion='reduce')
+            assert not page.locator('.watchCook').is_visible()
+            assert scene.evaluate("svg=>getComputedStyle(svg.querySelector('.finishedMeal')).opacity==='1'")
+            page.emulate_media(reduced_motion='no-preference')
+            page.locator('#motion').tap()
+            assert not page.locator('.watchCook').is_visible()
+            page.locator('#motion').tap()
+        assert before == page.locator('.bar').inner_text()
         tap('deliver')
         page.locator('.keepsake').wait_for()
         assert page.locator('#giftMeal').get_attribute('href')=='#meal'+str(dish)

@@ -223,9 +223,47 @@ function stock(){
       return button((n?'refill:':'seed:')+i,art('food'+i)+label+' × '+state.stock[i]+(n?'':'<small>Graines × '+state.seeds[i]+'</small>'),'tile')
     }).join('')+'</div>').join('')
 }
+// Les gestes restent purement visuels. L’assiette est déjà sauvegardée.
+function kitchen(i){
+  const group=(cls,body,delay=0)=>'<g class="'+cls+'" style="--wait:'+delay+'ms">'+body+'</g>'
+  const repeat=(n,draw)=>Array.from({length:n},(_,k)=>draw(k)).join('')
+  const bowl='<ellipse cx="150" cy="105" rx="89" ry="32" fill="#fff9e8" stroke="#38877f" stroke-width="5"/>'
+  const rim='<path d="M60 104C62 149 104 170 150 170S238 149 240 104C215 145 85 145 60 104" fill="#58ac9e" stroke="#328073" stroke-width="3"/><path d="M85 134Q135 168 213 135" stroke="#cbeedb" stroke-width="4" stroke-dasharray="4 8" fill="none"/>'
+  const toast='<rect x="90" y="71" width="120" height="76" rx="21" fill="#a64d26"/><rect x="90" y="65" width="120" height="75" rx="21" fill="#ffe3a3" stroke="#d38943" stroke-width="6"/>'
+  const milk='<ellipse cx="150" cy="111" rx="80" ry="24" fill="#ffe196"/>'
+  const radish='<circle r="16" fill="#fff9e2" stroke="#dc3d57" stroke-width="4"/><circle r="9" fill="#ffdfcc"/>'
+  const pan='<path d="M210 134L277 107" stroke="#303e43" stroke-width="16" stroke-linecap="round"/><path d="M60 126Q70 172 141 172T222 126" fill="#293942"/><ellipse cx="141" cy="127" rx="81" ry="26" fill="#51616a" stroke="#263841" stroke-width="4"/>'
+  const steam=repeat(3,k=>group('aroma','<path transform="translate('+(112+k*38)+' 78)" d="M0 0C-20-18 20-25 0-43" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>',k*160))
+  const scenes=[
+    ()=>group('wholeFruit',use('tomato',150,108,1.55))+
+      repeat(3,k=>group('fanSlice',use('round',103+47*k,109,1.04),180+230*k))+
+      group('chopTool',use('blade',166,52,.88))+group('settleFood',use('leaf',150,97,.98),820),
+    ()=>toast+group('spreadButter','<rect x="102" y="77" width="96" height="51" rx="14" fill="#ffcb46"/><path d="M116 92h62m-47 17h53" stroke="#fff098" stroke-width="7" stroke-linecap="round"/>')+
+      group('butterTool','<g transform="translate(143 76) rotate(-35)">'+use('blade',0,0,.74)+'</g>')+
+      repeat(4,k=>group('settleFood','<g transform="translate('+(113+k*25)+' '+(95+k%2*16)+')">'+radish+'</g>',540+105*k)),
+    ()=>bowl+['food2','round','food1','food2','round','food2'].map((id,k)=>group('tossFood',use(id,94+k*22,104+k%2*9,id==='food1'?1:.79),k*80)).join('')+
+      group('stirTool','<path d="M149 116L212 25" stroke="#ad5f36" stroke-width="12" stroke-linecap="round"/><ellipse cx="149" cy="110" rx="20" ry="15" fill="#d68d50"/>')+rim,
+    ()=>'<path d="M44 111H256" stroke="#723e35" stroke-width="20" stroke-linecap="round"/><rect x="63" y="87" width="174" height="81" rx="25" fill="#ce5641"/><ellipse cx="150" cy="87" rx="86" ry="27" fill="#ffac39" stroke="#ffdf9b" stroke-width="6"/>'+
+      repeat(5,k=>group('simmer','<circle cx="'+(98+k*26)+'" cy="'+(89-k%2*8)+'" r="8" fill="#ffda76" stroke="#fff0ac" stroke-width="2"/>',k*105))+steam+
+      '<path d="M88 121v20" stroke="#fa9370" stroke-width="8" stroke-linecap="round"/>',
+    ()=>bowl+use('food4',108,103,1.2)+use('food4',187,96,1.28)+use('food4',148,104,1.37)+
+      repeat(28,k=>group('sugarRain','<circle cx="'+(87+k*37%123)+'" cy="'+(80+k*17%40)+'" r="2.7" fill="#fff"/>',120+k*29))+rim,
+    ()=>group('panFlick',pan)+group('flipCrepe','<ellipse cx="141" cy="123" rx="68" ry="20" fill="#ffdc84" stroke="#c47b35" stroke-width="4"/><path d="M100 120q16-11 44-9m8 20q22 1 36-9" fill="none" stroke="#efaa49" stroke-width="6" stroke-linecap="round"/><ellipse cx="128" cy="125" rx="10" ry="4" fill="#cf8035"/>'),
+    ()=>bowl+milk+group('dipToast',toast)+'<path d="M74 117Q107 107 147 117T226 117Q158 151 74 117" fill="#ffe196"/>'+rim+
+      repeat(4,k=>group('splashMilk','<circle cx="'+(k%2?218:81)+'" cy="103" r="5" fill="#ffda79"/>',410+k*95)),
+    ()=>bowl+milk+group('yolks','<ellipse cx="121" cy="106" rx="23" ry="14" fill="#ff9d25"/><ellipse cx="175" cy="106" rx="24" ry="15" fill="#ff9d25"/>')+
+      group('beatEggs','<g transform="translate(150 108) rotate(31)" stroke="#556d72" fill="none" stroke-width="4"><ellipse rx="21" ry="31"/><ellipse rx="10" ry="31"/><path d="M0-30V-94" stroke="#b56843" stroke-width="14" stroke-linecap="round"/></g>')+rim
+  ]
+  const scene=scenes[i]()
+  const stars=[[75,54],[217,121],[224,42],[81,143]].map(([x,y],k)=>group('kitchenSpark',use('star',x,y,1.1),1340+90*k)).join('')
+  return '<svg class="cooking" viewBox="0 0 300 190" aria-hidden="true"><rect width="300" height="190" fill="url(#cloth)"/><rect x="15" y="14" width="270" height="169" rx="32" fill="#cc8950"/><rect x="15" y="8" width="270" height="169" rx="32" fill="#ffcf8f"/><path d="M36 53h50M216 155h38M223 30h31M41 131h24" stroke="#f2b66e" stroke-width="5" stroke-linecap="round"/><ellipse cx="150" cy="153" rx="85" ry="17" fill="#9e4b26" opacity=".17"/>'+
+    group('prepScene',scene)+group('finishedMeal',use('meal'+i,150,93,2.38))+stars+'</svg>'
+}
 function plateView(){
   const i=state.plate
-  return `<div class="paper"><h2>${recipes[i][0]}</h2>${art('meal'+i,'heroArt finish')}<p>La recette est dans ton livre. Que fais-tu du plat ?</p>
+  return `<div class="paper"><h2>${recipes[i][0]}</h2>${kitchen(i)}
+   ${button('watchCook','↻ Revoir le geste','wide minor watchCook')}
+   <p>Que fais-tu du plat ?</p>
    ${potager.order(state)===i?button('deliver','Livrer la commande · +5 pièces','wide gold'):''}
    ${button('sell','Vendre · +5 pièces','wide primary')}${button('give','Offrir à Marcel','wide gold')}</div>`
 }
@@ -273,11 +311,14 @@ document.querySelector('footer a').onclick=e=>{
 }
 async function reconcile(){
   if(!state||busy)return
-  const rev=state.rev
+  const rev=state.rev,previousPlate=state.plate
   try{
     await refresh()
     if(lesson.open)byId('earned').textContent=balance()
-    else if(!root.hidden&&state.rev!==rev)render()
+    else if(!root.hidden&&state.rev!==rev){
+      if(view==='plate'&&state.plate!==previousPlate)go('garden')
+      else if(view!=='plate')render()
+    }
   }catch{warning()}
 }
 window.addEventListener('storage',e=>{if(e.key==='miho')reconcile()})
@@ -298,6 +339,11 @@ function render(){
 }
 function dispatch(cmd){
   const [type,id]=cmd.split(':'),i=Number(id)
+  if(type==='watchCook'){
+    root.querySelector('.cooking').outerHTML=kitchen(state.plate)
+    sound('dish'+state.plate)
+    return
+  }
   if(type==='deliver')return commit({type,i:state.plate},'memory','Commande livrée · +5 pièces',5,state.deliveries?.length||0)
   if(type==='memory')sound(5)
   if(type==='lesson')return study()
@@ -331,7 +377,7 @@ function dispatch(cmd){
     return commit({type:'practice',...quiz,answer:i},origin,note,5,from)
   }
   if(type==='retry'){sound('hint');go('recipe',selected,'Relis la consigne. Tu gardes tous tes ingrédients.');return}
-  if(type==='cook')return commit({type,i:selected,answer:recipes[selected][3]},'plate',state.book[selected]?'Bon appétit !':'Nouvelle recette découverte !',4)
+  if(type==='cook')return commit({type,i:selected,answer:recipes[selected][3]},'plate',state.book[selected]?'Bon appétit !':'Nouvelle recette découverte !','dish'+selected)
   if(type==='sell')return commit({type,i:state.plate},'garden','Plat vendu · +5 pièces')
   if(type==='give')return commit({type,i:state.plate},'gift','',5,state.plate)
   if(type==='pot'){
@@ -352,7 +398,7 @@ function updateTimes(){
   const now=Date.now()
   if(day(now)>state.day||state.plots.some(p=>p&&state.time<p.ready&&p.ready<=now)){
     busy=true
-    refresh().then(()=>{if(view==='quiz'&&quiz.reward==='grow'&&state.plots[quiz.j]?.ready<=state.time)go('plot',quiz.j,'La récolte est prête !');else if(view!=='quiz')render()}).catch(warning).finally(()=>busy=false)
+    refresh().then(()=>{if(view==='quiz'&&quiz.reward==='grow'&&state.plots[quiz.j]?.ready<=state.time)go('plot',quiz.j,'La récolte est prête !');else if(view==='plate'&&state.plate===null)go('garden');else if(view!=='quiz'&&view!=='plate')render()}).catch(warning).finally(()=>busy=false)
     return
   }
   state.plots.forEach((p,i)=>{

@@ -57,3 +57,65 @@ body:has(#lesson[open]){overflow:hidden}
 #atelier .keepsake{background:#e6efd7;border-radius:15px;padding:12px;text-align:center;margin-bottom:12px}
 #atelier .keepsake small{font-size:.94rem;margin-top:5px}
 #atelier summary{cursor:pointer;padding:10px 0}
+
+/* Sans animation, le plat fini reste visible et les actions restent disponibles. */
+#atelier .cooking{display:block;width:100%;max-width:360px;margin:8px auto;border-radius:18px}
+#atelier .watchCook{margin:0}
+#atelier .prepScene,#atelier .kitchenSpark{opacity:0}
+#atelier .cooking g{transform-box:fill-box;transform-origin:center}
+.paused #atelier .watchCook{display:none}
+@media(prefers-reduced-motion:reduce){#atelier .watchCook{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.paused) .prepScene{animation:kitchenOut 1.38s both}
+  body:not(.paused) .finishedMeal{animation:kitchenIn .55s 1.23s both}
+  .kitchenSpark{animation:glaze .58s var(--wait) both}
+  .wholeFruit{animation:cutAway .35s both}
+  .fanSlice{animation:sliceIn .22s var(--wait) both}
+  .chopTool{animation:knifeDown .23s 3 both,putAway .16s .66s forwards}
+  .settleFood{animation:placeGarnish .34s var(--wait) both}
+  .spreadButter{transform-origin:left center!important;animation:butterAcross .62s both}
+  .butterTool{animation:bladeAcross .68s both}
+  .tossFood{animation:tossGreens .48s var(--wait) 2 both}
+  .stirTool{animation:stirSalad .56s 2 both}
+  .aroma{animation:aromaUp .96s var(--wait) both}
+  .simmer{animation:soupBubble .44s var(--wait) 2 both}
+  .sugarRain{animation:drizzle .36s var(--wait) both}
+  .panFlick{animation:panTilt 1.12s both}
+  .flipCrepe{animation:pancake 1.12s linear both}
+  .dipToast{animation:soak 1.21s both}
+  .splashMilk{animation:milkDrop .45s var(--wait) both}
+  .beatEggs{animation:beatWhisk .29s 4 both}
+  .yolks{animation:blendEgg .91s both}
+}
+@keyframes kitchenOut{0%,85%{opacity:1}100%{opacity:0;transform:scale(.86)}}
+@keyframes kitchenIn{0%{opacity:0;transform:translateY(-20px) scale(.76) rotate(-11deg)}65%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{transform:none}}
+@keyframes glaze{0%,100%{opacity:0;transform:scale(.2) rotate(-30deg)}50%{opacity:1;transform:scale(1.22)}}
+@keyframes cutAway{0%,48%{opacity:1}100%{opacity:0;transform:scale(.65)}}
+@keyframes sliceIn{from{opacity:0;transform:translate(15px,-12px) rotate(28deg)}}
+@keyframes knifeDown{0%{transform:translateY(-13px) rotate(6deg)}70%{transform:translateY(36px) rotate(-6deg)}100%{transform:translateY(-13px) rotate(6deg)}}
+@keyframes putAway{to{opacity:0}}
+@keyframes placeGarnish{0%{opacity:0;transform:translateY(-39px) rotate(-13deg)}75%{opacity:1;transform:translateY(3px)}}
+@keyframes butterAcross{from{transform:scaleX(.02)}}
+@keyframes bladeAcross{0%{transform:translateX(-31px)}83%{opacity:1;transform:translateX(49px)}100%{transform:translate(64px,-20px);opacity:0}}
+@keyframes tossGreens{0%,100%{transform:none}45%{transform:translate(12px,-44px) rotate(62deg)}}
+@keyframes stirSalad{0%,100%{transform:translateX(-28px) rotate(10deg)}50%{transform:translateX(27px) rotate(-17deg)}}
+@keyframes aromaUp{0%{transform:translateY(19px);opacity:0}45%{opacity:.87}100%{transform:translate(5px,-18px);opacity:0}}
+@keyframes soupBubble{0%,100%{transform:scale(.18);opacity:0}65%{transform:translateY(-9px) scale(1.12);opacity:1}}
+@keyframes drizzle{0%{opacity:0;transform:translate(14px,-70px)}25%{opacity:1}100%{transform:none}}
+@keyframes panTilt{0%,100%{transform:none}12%{transform:translateY(-9px) rotate(7deg)}35%{transform:rotate(-4deg)}85%{transform:translateY(4px)}}
+@keyframes pancake{
+  0%{transform:none}
+  12%{transform:translateY(-10px) rotate(7deg)}
+  22%{transform:translate(4px,-45px) scaleY(1.45)}
+  35%{transform:translate(9px,-69px) scaleY(1.12)}
+  49%{transform:translate(12px,-79px) scaleY(.05)}
+  63%{transform:translate(9px,-69px) scaleY(-1.12)}
+  76%{transform:translate(4px,-45px) scaleY(-1.45)}
+  88%{transform:translateY(4px) scaleY(-.9)}
+  94%{transform:translateY(-3px) scaleY(-1)}
+  100%{transform:scaleY(-1)}
+}
+@keyframes soak{0%,100%{transform:translate(-5px,-42px) rotate(-10deg)}40%,66%{transform:translateY(11px) rotate(4deg)}}
+@keyframes milkDrop{0%,100%{opacity:0}45%{opacity:1;transform:translateY(-26px)}}
+@keyframes beatWhisk{0%,100%{transform:translateX(-20px) rotate(-9deg)}50%{transform:translateX(20px) rotate(9deg)}}
+@keyframes blendEgg{0%{opacity:1}100%{opacity:0;transform:scale(1.33,.55)}}
