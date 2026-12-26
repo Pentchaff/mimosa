@@ -17,7 +17,7 @@ Chaque ligne peut servir de lot de travail. Les numéros sont internes au plan. 
 | M03 | M01 | Produire la scène de référence du jardin, du panier et de la cuisine | Sur téléphone, reconnaître la culture mûre et trouver la leçon sans explication | [Essai interactif](jardin/index.html) · 0956d80 · à observer sur téléphone |
 | M04 | M02 | Isoler les observations pédagogiques et adapter la leçon du marché | Distinguer premier essai, aide et modalité, accepter les variantes FR/JA prévues | À faire |
 | M05 | M02 | Développer cultures, inventaire, recettes et récompenses | Huit recettes accessibles sans hasard, aucun solde négatif ni doublon après reprise | Validé dans le jardin · 946d479 |
-| M06 | M03, M05 | Animer deux parcelles, la cuisine et le livre | Six cultures, douze ingrédients, huit recettes, gestes et alternatives tactiles fonctionnent | Deux parcelles et livre jouables · 946d479 · gestes des sept autres plats à animer |
+| M06 | M03, M05 | Animer deux parcelles, la cuisine et le livre | Six cultures, douze ingrédients, huit recettes, gestes et alternatives tactiles fonctionnent | Deux parcelles et livre · 946d479 · huit préparations animées · 28d7088 |
 | M07 | M04, M06 | Relier la leçon, Marcel et Louis au jardin et au bilan | Finir la première commande sans attente forcée, puis retrouver le souvenir après rechargement | Leçon · 2b4cfca et terrasse · 815ba7f · bilan à compléter |
 | M08 | M07 | Finaliser cache, sons, mode silencieux et reprise sous /mimosa/ | Depuis un cache prêt, terminer en mode avion, revenir en ligne, préserver les anciennes leçons | Bruitages du jardin · 888f379 · cache et reprise à faire |
 | M09 | M08 | Observer une première séance puis le retour à J+1 et le rappel à J+7 | Consigner les observations et décider de la suite avec Miho | À faire |
@@ -44,7 +44,7 @@ Contrôles réussis avec Node et Chromium (320, 375, 390, 430, 768 et 1 050 px),
 
 Après le premier service, ouvrir le potager pour utiliser les six graines et les provisions. Le jardin se rouvre automatiquement après rechargement. Rejouer la commande guidée ne redonne pas le coffre. Les démos antérieures ne laissaient aucune trace, il faut donc servir Marcel une fois dans cette version. Le jeu libre garde séparément deux parcelles, douze ingrédients, les graines, les huit compteurs de recettes, une assiette en attente, les pièces et le pot turquoise. Les ressources restent locales au navigateur. Le tutoriel en cours et les questions ouvertes ne sont pas sauvegardés.
 
-Une question FR/JA chez Louis donne une graine, une provision ou cinq minutes de pousse selon le bouton choisi. Le livre propose un choix de geste en français pour chaque recette. Le service du plat déclenche un commentaire de Marcel ou rapporte cinq pièces. Le pot coûte dix pièces. La liaison aux exercices du parcours quotidien est décrite en M07. Les sept autres préparations ont une illustration et un exercice, il reste à personnaliser leurs gestes animés.
+Une question FR/JA chez Louis donne une graine, une provision ou cinq minutes de pousse selon le bouton choisi. Le livre propose un choix de geste en français pour chaque recette. Le service du plat déclenche un commentaire de Marcel ou rapporte cinq pièces. Le pot coûte dix pièces. La liaison aux exercices du parcours quotidien est décrite en M07. Les gestes animés ont été ajoutés dans 28d7088.
 
 Tests Node des huit recettes et de l’horloge, puis Chromium à 320, 375 et 1 120 px. Reprise après plantation et préparation, concurrence entre deux onglets sur la vente, décoration, révision, cadeau et rejeu contrôlés. À vérifier sur téléphone réel avec Miho.
 
@@ -95,3 +95,7 @@ Node et Chromium ont vérifié le passage au bilan, le rechargement, le réessai
 **M07 · La terrasse de Marcel · 815ba7f.** Après la commande guidée, huit épisodes racontent la réouverture du restaurant. Louis aide à obtenir les ingrédients manquants par une question FR/JA. La livraison donne cinq pièces et un souvenir daté avec la réaction de Marcel et une expression traduite. La commande suivante apparaît le lendemain local, sans expiration. Vendre ou offrir le plat laisse la commande ouverte. L’album reste accessible après le huitième épisode.
 
 Tests Node des huit plats, des absences et du service unique. Parcours Chromium complet à 320 et 430 px avec rechargement après chaque livraison. Tests de régression du potager, des sons et de la scène guidée réussis. Restent la liaison au bilan de la leçon et le contrôle sur Safari réel.
+
+**M06 · Huit préparations animées · 28d7088.** Une bonne réponse lance une scène SVG propre au plat. Le bouton « Revoir le geste » rejoue le mouvement et son mixage sans consommer de ressources. Le service est immédiat et le mode à mouvement réduit montre directement le plat. Les sons réutilisent les échantillons du jardin.
+
+Contrôles Node et Chromium, huit livraisons avec relecture à 320 et 430 px, mode statique système et manuel, inspection visuelle des huit scènes, tests potager, jardin et sons. L’écoute des nouveaux mixages sur Safari reste à vérifier.
