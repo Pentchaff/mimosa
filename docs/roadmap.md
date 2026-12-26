@@ -6,7 +6,7 @@
 
 ## P1 · Équilibrage et parcours A2 → B2
 
-**Priorité 1 décidée le 26 décembre 2026 · Étape 1 livrée (17ba359), étape 2 à poursuivre.** Commencer sur les 40 leçons existantes. Le critère principal est la capacité à réutiliser une notion une semaine plus tard dans une situation inédite, sans modèle. Suivre aussi le plaisir de revenir et les corrections jugées injustes.
+**Priorité 1 décidée le 26 décembre 2026 · Étape 1 livrée (17ba359), étape 2 livrée (e281a77), étape 3 à poursuivre.** Commencer sur les 40 leçons existantes. Le critère principal est la capacité à réutiliser une notion une semaine plus tard dans une situation inédite, sans modèle. Suivre aussi le plaisir de revenir et les corrections jugées injustes.
 
 | Ordre | Lots | Travail et vérification |
 |---|---|---|
@@ -34,7 +34,7 @@ Chaque ligne peut servir de lot de travail. Les numéros sont internes au plan. 
 | M01 | — | Capturer le comportement actuel avec profil fictif, ancienne sauvegarde et session interrompue | Reprendre une leçon, accepter « 3ans », rejeter une durée fausse, vérifier son et XP uniques | Node et Chromium OK · 17ba359 |
 | M02 | M01 | Introduire identifiants stables et migration versionnée | Deux migrations donnent le même résultat, export relisible, original récupérable | Conversion testée · 9fbd4f3 · intégration à faire |
 | M03 | M01 | Produire la scène de référence du jardin, du panier et de la cuisine | Sur téléphone, reconnaître la culture mûre et trouver la leçon sans explication | [Essai interactif](jardin/index.html) · 0956d80 · à observer sur téléphone |
-| M04 | M02 | Isoler les observations pédagogiques et adapter la leçon du marché | Distinguer premier essai, aide et modalité, accepter les variantes FR/JA prévues | À faire |
+| M04 | M02 | Isoler les observations pédagogiques et adapter la leçon du marché | Distinguer premier essai, aide et modalité, accepter les variantes FR/JA prévues | Observations et adaptation · e281a77 · marché à compléter |
 | M05 | M02 | Développer cultures, inventaire, recettes et récompenses | Huit recettes accessibles sans hasard, aucun solde négatif ni doublon après reprise | Validé dans le jardin · 946d479 |
 | M06 | M03, M05 | Animer deux parcelles, la cuisine et le livre | Six cultures, douze ingrédients, huit recettes, gestes et alternatives tactiles fonctionnent | Deux parcelles et livre · 946d479 · huit préparations animées · 28d7088 |
 | M07 | M04, M06 | Relier la leçon, Marcel et Louis au jardin et au bilan | Finir la première commande sans attente forcée, puis retrouver le souvenir après rechargement | Leçon · 2b4cfca et terrasse · 815ba7f · bilan à compléter |
@@ -127,4 +127,14 @@ Les 40 leçons proposent une expression libre et une dictée. Pour chaque modèl
 
 Vérifications Node sur les 40 paires modèle et variante, les durées et les anciennes sauvegardes. Chromium à 320 px pour les deux modes, à 360 et 1280 px pour la reprise après erreur, les XP et le carillon. Intégration avec le potager testée. Voix, carillon et bruitages identiques à ceux de main avant modification. Même index complet publié sur gh-pages. Safari et appréciation par Miho restent à vérifier.
 
-Prochaine étape P1 · généraliser les observations à chaque notion et distinguer reconnaissance, écoute, écrit et expression orale. Les premiers et derniers retours écrits sont enregistrés avec le mode et l’aide dans history. Ils ne suffisent pas à conclure à une maîtrise.
+Étape 2 prévue à cette date · généraliser les observations à chaque notion et distinguer reconnaissance, écoute, écrit et expression orale. Les premiers et derniers retours écrits sont enregistrés avec le mode et l’aide dans history. Ils ne suffisent pas à conclure à une maîtrise.
+
+### P1 · Étape 2 · Quatre compétences · e281a77
+
+Dans les séances quotidiennes, chaque observation associe un mot ou une leçon à un format, une compétence et une date. Le premier essai, les aides et les corrections sont séparés. La dictée est guidée. La parole est autodéclarée et facultative. Aucun enregistrement. Une comparaison sans note reste hors du calcul. Mon bilan détaille les 60 dernières séances, sans attribuer de compétence aux anciens XP.
+
+Réglage expérimental après cinq essais comparables, sur les douze derniers du format. En dessous de 65 %, proposer une consigne en japonais. Sous 80 %, guider. Au-dessus de 90 %, augmenter le défi. En écoute de mots, proposer deux à cinq choix. Le rappel peut ajouter un mot en écoute et réserver une des cinq places à l’écrit dès le lendemain. Les cartes historiques restent disponibles. Le score de séance et les récompenses ne valent pas validation de maîtrise.
+
+Node et Chromium · profils fictifs à 20, 80 et 100 % en écoute, seuil intermédiaire, séparation des dimensions, réessai et rappel, autoévaluation facultative, écran 320 px, reprise 360 et 1 280 px, intégration potager et sauvegardes. Voix et sons inchangés. À observer sur Safari avec Miho.
+
+Étape suivante · varier les situations à J+3 et J+7 pour vérifier le réemploi sans modèle. Le cas du marché et la semaine adaptative complète restent à développer.

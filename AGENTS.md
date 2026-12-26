@@ -64,3 +64,7 @@ Dans atelier.js, kitchen(i) produit la scène SVG de plateView après la sauvega
 ## Correction écrite P1
 
 Dans index.html, l’étape historique dictate affiche writingBox et propose expression libre ou dictée. assessPhrase compare la saisie aux modèles et à otherWays dans l’ordre de D. Le verdict compare ouvre une autoévaluation sans note. Dans session.attempts, cette valeur compte pour le jardin, seuls les booléens entrent dans le score. finishDay conserve compared et writing (premier et dernier verdict, mode, aide), sans le texte. Garder potager.sync compatible avec ces deux formats. Lancer node tests/progression.mjs, node tests/potager.mjs et les tests Playwright ecriture.py, reprise.py et integration.py. Vérifier les empreintes Git de l’index complet sur les deux branches, y compris les voix.
+
+## Compétences P1
+
+Dans index.html, observe enregistre les essais dans session.observations puis finishDay les conserve dans history. Les identifiants w et l suivent W et D. Les compteurs de skillsPanel sont indépendants des XP et des récompenses. Garder les versions de séance antérieures compatibles. Les résultats antérieurs sans observation ne sont pas convertis en acquis. Les aides passent par aid ou writingHelp. guidance utilise les essais comparables du même format. focusWord choisit séparément un rappel en écoute et en écriture. Tester avec node tests/progression.mjs et python3 tests/competences.py en complément des tests de reprise.
