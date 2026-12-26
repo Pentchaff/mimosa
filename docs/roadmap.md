@@ -6,7 +6,7 @@
 
 ## P1 · Équilibrage et parcours A2 → B2
 
-**Priorité 1 décidée le 26 décembre 2026 · Étape 1 livrée (17ba359), étape 2 livrée (e281a77), étape 3 à poursuivre.** Commencer sur les 40 leçons existantes. Le critère principal est la capacité à réutiliser une notion une semaine plus tard dans une situation inédite, sans modèle. Suivre aussi le plaisir de revenir et les corrections jugées injustes.
+**Priorité 1 décidée le 26 décembre 2026 · Étape 1 livrée (17ba359), étape 2 livrée (e281a77), étape 3 livrée (ac125f3), étape 4 à poursuivre.** Commencer sur les 40 leçons existantes. Le critère principal est la capacité à réutiliser une notion une semaine plus tard dans une situation inédite, sans modèle. Suivre aussi le plaisir de revenir et les corrections jugées injustes.
 
 | Ordre | Lots | Travail et vérification |
 |---|---|---|
@@ -137,4 +137,14 @@ Réglage expérimental après cinq essais comparables, sur les douze derniers du
 
 Node et Chromium · profils fictifs à 20, 80 et 100 % en écoute, seuil intermédiaire, séparation des dimensions, réessai et rappel, autoévaluation facultative, écran 320 px, reprise 360 et 1 280 px, intégration potager et sauvegardes. Voix et sons inchangés. À observer sur Safari avec Miho.
 
-Étape suivante · varier les situations à J+3 et J+7 pour vérifier le réemploi sans modèle. Le cas du marché et la semaine adaptative complète restent à développer.
+Étape 3 prévue à cette date · varier les situations à J+3 et J+7 pour vérifier le réemploi sans modèle. Le cas du marché et la semaine adaptative complète restent à développer.
+
+### P1 · Étape 3 · Changer de situation · ac125f3
+
+Les 40 leçons ont chacune deux situations inédites avec une consigne japonaise. À partir de la première séance terminée et datée, le rappel à J+3 précède celui à J+7. Après une absence, les deux situations d’une même leçon restent espacées d’au moins un jour. La séance propose au maximum deux défis et permet de reporter au lendemain. Une séance en cours conserve son ordre.
+
+Miho peut parler ou écrire avant de voir un exemple, puis signaler un réemploi autonome, avec indice ou à retravailler. Mon bilan et Révisions affichent ces déclarations séparément du score. Vérifier avec Miho si les consignes sont suffisamment précises et si le rythme lui convient.
+
+Tests Node et Chromium sur profils fictifs · 80 situations, année bissextile, reports, absences, reprise, migration, bilan oral et écrit à 320 px, régressions de séance et de potager. Les sons intégrés sont inchangés. Safari sur iPhone reste à vérifier.
+
+Étape 4 · tester quatre séances de découverte puis une aventure de synthèse le vendredi sur trois profils de difficulté.

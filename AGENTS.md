@@ -68,3 +68,7 @@ Dans index.html, l’étape historique dictate affiche writingBox et propose exp
 ## Compétences P1
 
 Dans index.html, observe enregistre les essais dans session.observations puis finishDay les conserve dans history. Les identifiants w et l suivent W et D. Les compteurs de skillsPanel sont indépendants des XP et des récompenses. Garder les versions de séance antérieures compatibles. Les résultats antérieurs sans observation ne sont pas convertis en acquis. Les aides passent par aid ou writingHelp. guidance utilise les essais comparables du même format. focusWord choisit séparément un rappel en écoute et en écriture. Tester avec node tests/progression.mjs et python3 tests/competences.py en complément des tests de reprise.
+
+## Rappels en contexte P1
+
+Dans index.html, contexts et prompts suivent strictement l’ordre de D. planRecall utilise la première date de séance terminée par leçon et les rappels consignés dans history. begin place au plus deux étapes recall en tête de séance. Ne jamais réordonner une séance déjà commencée. recallScene ne montre l’exemple qu’après réponse. gradeRecall rattache sayAgain ou writeAgain à la leçon d’origine, hors score. Le texte libre reste uniquement à l’écran. Tester le calendrier avec node tests/progression.mjs, la migration avec node tests/storage.mjs et le parcours tactile avec python3 tests/rappels.py.
