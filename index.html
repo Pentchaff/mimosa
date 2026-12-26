@@ -8,6 +8,10 @@
 #writingModes [aria-pressed=true]{background:#126353;color:white}
 #sentenceInput{display:block;width:100%;margin:8px 0 14px}
 #writingModes button{min-height:44px}
+.abilities details{padding:10px 0;border-bottom:1px solid #dfebe4}
+.abilities summary{cursor:pointer;min-height:44px}
+.abilities small{font-size:.9rem;line-height:1.45}
+.abilities details p{padding-left:12px;border-left:3px solid #ffda73}
 </style>
 <header><div><button class="brand" onclick="home()"><svg width="38" height="43" viewBox="0 0 44 46"><path d="M19 40Q-2 35 3 20Q19 21 19 40M20 40Q23 22 42 25Q40 40 20 40" fill="#49a57a"/><path d="M20 41L21 15" stroke="#146553" stroke-width="3"/><g fill="#ffbd28"><circle cx="12" cy="12" r="8"/><circle cx="25" cy="8" r="8"/><circle cx="29" cy="19" r="8"/><circle cx="15" cy="21" r="8"/></g><circle cx="21" cy="15" r="5" fill="#fff9d9"/></svg>Mimosa</button><nav></nav><div class="stats"></div></div></header><main></main><div id="msg" role="status"></div>
 <template id="scene"><svg class="art" viewBox="0 0 555 310" xmlns="http://www.w3.org/2000/svg">
@@ -105,6 +109,7 @@ function tone(ok,force=false,src=chimes[+ok]){
 }
 function pairs(w,lesson){if(!lesson)mode=0;pack=w;miss=new Set();left=right=null;locked=false;count=0;study(`<h2>Associe les paires</h2><p class="jp">フランス語と日本語をペアにしよう。</p><div class="between section"><b>Français</b><b id="score">0 / ${w.length}</b><b>日本語</b></div><div class="pairs">${[0,1].map(j=>'<div>'+shuffle(w).map(x=>`<button class="opt" data-k="${x[2]}" onclick="match(this,${j})">${x[j]}</button>`).join('')+'</div>').join('')}</div><div id="feedback" aria-live="polite"></div>`)}
 function match(el,j){if(locked)return;if(!j&&S.readPairs!==false)speak(1,W[+el.dataset.k][0]);let old=j?right:left;old?.classList.remove('pick');el.classList.add('pick');if(j)right=el;else left=el;if(!left||!right)return;let a=left,b=right,k=+a.dataset.k,ok=k==b.dataset.k;left=right=null;if(!ok||count+1<pack.length)tone(ok);for(let e of [a,b]){e.classList.remove('pick');e.classList.add(ok?'win':'bad');e.disabled=ok}
+observe('pairs',ok,k)
 if(!ok){miss.add(k);miss.add(+b.dataset.k);locked=true;$('#feedback').innerHTML='<div class="note wrong">Encore un essai !　'+W[k][0]+' = '+W[k][1]+'</div>';setTimeout(()=>{a.classList.remove('bad');b.classList.remove('bad');locked=false},650);return}
 $('#feedback').innerHTML='';$('#score').textContent=++count+' / '+pack.length
 if(count==pack.length){record(miss.size==0);for(let x of pack){let id=x[2],prev=S.cards[id],step=miss.has(id)?0:Math.min(5,(prev?.[1]||0)+(!prev||prev[0]<=day()?1:0));S.cards[id]=[date([0,1,3,7,14,30][step]),step]}gain(count);celebrate();$('#feedback').innerHTML='<b>Bravo !　+'+count+' XP</b><button class="btn" onclick="advance()">Continuer</button>';$('.study .btn').scrollIntoView({block:'nearest'})}}
@@ -147,10 +152,118 @@ setInterval(()=>{
  daily.seconds++;$('#clock').textContent=fmt(daily.seconds)
  if($('#remaining'))$('#remaining').textContent=fmt(Math.max(0,600-daily.seconds));if(daily.seconds%10==0)save()
 },1000)
+// Les observations restent dans la séance puis passent dans history au bilan.
+// Une étape rejouée ne crée pas une seconde preuve d’autonomie.
+const skills={read:'Reconnaître',hear:'Comprendre à l’oreille',write:'Écrire',talk:'Parler spontanément'}
+const formats={pairs:'read',grammar:'read',story:'read',ear:'hear',listen:'hear',type:'write',free:'write',dictation:'write',talk:'talk'}
+function aid(){
+ if(!daily)return
+ daily.aids??={}
+ daily.aids[daily.k]=true
+ save()
+}
+function observe(format,value,word=null,help=false){
+ if(!daily||!Object.hasOwn(formats,format))return
+ const id=word===null?'l'+daily.i:'w'+word
+ const observations=daily.observations??={}
+ const key=(word===null?daily.k:format)+'-'+id
+ const assisted=!!(help||daily.aids?.[daily.k])
+ const previous=observations[key]
+ if(previous){
+   if(previous.first!==true){
+     previous.last=value
+     previous.correctedWithHelp=assisted||previous.first===false
+   }
+ }else{
+   observations[key]={id,skill:formats[format],format,day:day(),first:value,help:assisted,last:value}
+ }
+ save()
+}
+function validObservation(o){
+ return o&&Object.hasOwn(formats,o.format)&&formats[o.format]===o.skill&&
+   typeof o.id==='string'&&/^[wl]\d{1,3}$/.test(o.id)&&
+   !!(o.id[0]==='l'?D:W)[Number(o.id.slice(1))]&&
+   typeof o.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.day)&&
+   [true,false,'compare'].includes(o.first)&&typeof o.help==='boolean'
+}
+function recent(){
+ return (S.history||[]).slice(-60).flatMap(h=>Array.isArray(h.observations)?h.observations.filter(validObservation):[])
+}
+function guidance(format,history=recent()){
+ const sample=history.filter(o=>o.format===format&&o.first!=='compare'&&(!o.help||format==='talk')).slice(-12)
+ if(sample.length<5)return 'discover'
+ const rate=sample.filter(o=>o.first&&!o.help).length/sample.length
+ return rate<.65?'explain':rate<.8?'support':rate>.9?'stretch':'normal'
+}
+function focusWord(format,history){
+ const seen=new Set()
+ for(const o of history.slice().reverse()){
+   if(o.format!==format||o.id[0]!=='w'||seen.has(o.id)||o.first==='compare')continue
+   seen.add(o.id)
+   if(o.day<day()&&(!o.first||o.help))return W[+o.id.slice(1)]
+ }
+}
+function oralReply(value){
+ if(!daily||daily.steps[daily.k]!=='talk')return
+ if(value!==null)observe('talk',value!==false,null,value==='guided')
+ advance()
+}
+function oralChoices(){
+ const guided=daily.aids?.[daily.k]
+ return `<div class="note"><b>Comment as-tu répondu ?</b><p class="jp">自己評価です。録音はしません。</p>
+ <div class="wrap">${guided?'':'<button class="pill" id="soloOral" onclick="oralReply(true)">Sans modèle</button>'}
+ <button class="pill" onclick="oralReply('guided')">Avec de l’aide</button>
+ <button class="pill" onclick="oralReply(false)">À retravailler</button>
+ <button class="link" onclick="oralReply(null)">Passer sans évaluer</button></div></div>`
+}
+function coaching(format){
+ if(!daily)return ''
+ const level=guidance(format)
+ const tips={
+   grammar:['日本語のヒントを読んでから、空欄に入る言葉を選ぼう。','Relis la phrase entière avant de choisir.','Explique ton choix avant de toucher la réponse.'],
+   free:['まず主語と動詞を書こう。困ったらヒントを開いてね。','Commence par le sujet et le verbe.','Essaie une autre formulation sans indice.'],
+   listen:['まずゆっくり聞いて、主語と動詞を探そう。','Repère le sujet, puis le verbe.','Répète la phrase avant de toucher les mots.'],
+   talk:['まず一文だけで大丈夫。次に「いつ」「どこで」を加えよう。','Commence par une phrase, puis ajoute un détail.','Justifie ton avis et improvise une question.']
+ }
+ const tip=tips[format]?.[{explain:0,support:1,stretch:2}[level]]
+ return tip?'<p class="note">'+tip+'</p>':''
+}
+function breakdown(list){
+ const single=list.filter(o=>o.first!=='compare')
+ const alone=single.filter(o=>o.first&&!o.help).length
+ const helped=single.filter(o=>o.first&&o.help).length
+ const corrected=single.filter(o=>!o.first&&o.last===true).length
+ return [alone&&alone+' sans aide',helped&&helped+' avec aide',corrected&&corrected+' après correction',
+   single.length-alone-helped-corrected&&(single.length-alone-helped-corrected)+' à revoir',
+   list.length-single.length&&(list.length-single.length)+' sans note'].filter(Boolean).join(' · ')||'Pas encore observé'
+}
+function skillsPanel(list,full=false){
+ const rows=Object.entries(skills).map(([skill,label])=>{
+   const set=list.filter(o=>o.skill===skill)
+   const summary='<b>'+label+'</b><br><small>'+breakdown(set)+'</small>'
+   if(!full||!set.length)return '<p>'+summary+'</p>'
+   const ids=[...new Set(set.map(o=>o.id).reverse())]
+   return '<details><summary>'+summary+'</summary>'+ids.map(id=>{
+     const k=Number(id.slice(1))
+     const name=id[0]==='w'?W[k][0]:D[k].title
+     return '<p>'+esc(name)+'<br><small>'+breakdown(set.filter(o=>o.id===id))+'</small></p>'
+   }).join('')+'</details>'
+ }).join('')
+ const listen=focusWord('ear',list),write=focusWord('type',list)
+ const action=full&&(listen||write)?'<div class="note"><b>Au prochain rappel</b>'+
+   (listen?'<p>À écouter · '+esc(listen[0])+'</p>':'')+
+   (write?'<p>À écrire · '+esc(write[0])+'</p>':'')+'</div>':''
+ return '<section class="box abilities"><h3>'+(full?'Mes quatre compétences':'Ma séance')+'</h3>'+
+   (full?'<p>Premiers essais des 60 dernières séances. Ouvre une compétence pour voir les mots et les leçons.</p>':'')+
+   rows+action+'<small>Oral en autoévaluation · Aucun enregistrement</small></section>'
+}
 function begin(i,round=1){
  let old=shuffle(due()).filter(w=>Math.floor(w[2]/5)!=i).slice(0,5)
  let fresh=D[i].w, pool=old.concat(shuffle(fresh).slice(0,5-old.length))
+ const history=recent(),earReview=focusWord('ear',history),writtenReview=focusWord('type',history)
+ if(writtenReview&&!pool.includes(writtenReview))pool[4]=writtenReview
  let steps=['intro','pairs',...shuffle(fresh).map(w=>'ear'+w[2]),'grammar','listen','dictate','story',...shuffle(pool).map(w=>'type'+w[2]),'echo','talk']
+ if(earReview&&!fresh.includes(earReview))steps.splice(2,0,'ear'+earReview[2])
  if(old.length)steps.splice(2,0,'mix')
  daily=S.session={i,round,seconds:0,k:0,steps,pool:pool.map(w=>w[2]),attempts:{},errors:[],xp:0}
  save();resumeDay()
@@ -173,7 +286,11 @@ function dailyStep(){
  if(t=='echo')return study(`<h2>Parle comme Mimosa</h2><p>Écoute, puis répète en même temps que la voix. Refais-le une fois sans regarder.</p><p class="jp">ゆっくり、次に自然な速さで、最後は見ずに言ってみよう。</p><div class="box"><b>Phrase modèle</b><p>${d.f}</p>${audio()}<b>Version orale</b><p>${d.n}</p><div class="wrap"><button class="pill" onclick="speak(.75,d.n)">Au ralenti</button><button class="pill" onclick="speak(1,d.n)">${ico(4)} Naturel</button></div></div>${sounds()}<button class="btn" onclick="advance()">À moi de parler</button>`)
  if(t.startsWith('ear')||t.startsWith('type')){
  let ear=t.startsWith('ear'),k=Number(t.match(/\d+/)[0]),w=W[k]
- study(`<h2>${ear?'Quel mot entends-tu ?':'Retrouve le français'}</h2>${ear?`<p>聞こえた言葉の意味を選んでね。</p><div class="wrap"><button class="pill" onclick="speak(1,W[${k}][0])">${ico(4)} Réécouter</button><button class="pill" onclick="speak(.74,W[${k}][0])">Au ralenti</button></div><details><summary>Afficher le mot</summary>${w[0]}</details>${shuffle([w,...shuffle(d.w.filter(x=>x[2]!=k)).slice(0,3)]).map(x=>`<button class="opt" onclick="wordCheck(${x[2]==k},${k})">${x[1]}</button>`).join('')}`:`<div class="box"><h3>${w[1]}</h3><p>冠詞も忘れずに。つづりを確認しよう。</p><form onsubmit="event.preventDefault();wordCheck(norm(this.elements[0].value)==norm(W[${k}][0]),${k})"><input lang="fr" aria-label="Réponse" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn">Vérifier</button></form><button class="link" style="margin-top:20px" onclick="speak(1,W[${k}][0])">Indice sonore</button></div>`}<div id="feedback" aria-live="polite"></div>`)
+ const level=guidance(ear?'ear':'type')
+ const options={explain:2,support:3,stretch:5}[level]||4
+ const choices=shuffle(d.w.filter(x=>x[2]!==k&&x[1]!==w[1]))
+ const prompt=level==='explain'?'最初の文字や音をヒントにしてみよう。':level==='support'?'Prends ton temps. Tu peux demander un indice.':level==='stretch'?'Essaie sans indice.':''
+ study(`<h2>${ear?'Quel mot entends-tu ?':'Retrouve le français'}</h2>${prompt?'<p class="note">'+prompt+'</p>':''}${ear?`<p>聞こえた言葉の意味を選んでね。</p><div class="wrap"><button class="pill" onclick="speak(1,W[${k}][0])">${ico(4)} Réécouter</button><button class="pill" onclick="aid();speak(.74,W[${k}][0])">Au ralenti</button></div><details><summary onclick="aid()">Afficher le mot</summary>${w[0]}</details>${shuffle([w,...choices.slice(0,options-1)]).map(x=>`<button class="opt" onclick="wordCheck(${x[2]==k},${k})">${x[1]}</button>`).join('')}`:`<div class="box"><h3>${w[1]}</h3><p>冠詞も忘れずに。つづりを確認しよう。</p><form onsubmit="event.preventDefault();wordCheck(norm(this.elements[0].value)==norm(W[${k}][0]),${k})"><input lang="fr" aria-label="Réponse" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn">Vérifier</button></form><button class="link" style="margin-top:20px" onclick="aid();speak(1,W[${k}][0])">Indice sonore</button>${['support','explain'].includes(level)?'<details><summary onclick="aid()">Première lettre</summary>'+esc(w[0][0])+'…</details>':''}</div>`}<div id="feedback" aria-live="polite"></div>`)
  if(ear)speak(1,w[0]);return
  }
  if(t==='dictate')writingMode=a.writingMode==='dictation'?'dictation':'free'
@@ -186,18 +303,27 @@ function record(ok){
 }
 function freeze(){document.querySelectorAll('.opt,form button,form input').forEach(x=>x.disabled=true)}
 function storyCheck(ok){
+ observe('story',ok)
  freeze();record(ok);tone(ok)
  let [s,q,yes,no,j]=stories[d.i]
  $('#feedback').innerHTML=`<div class="note ${ok?'':'wrong'}"><b>${ok?'Bravo !':'Relis la scène.'}　${yes}</b><p>${j}</p></div><button class="btn" onclick="advance()">Continuer</button>`
  $('#feedback').scrollIntoView({block:'nearest'})
 }
 function wordCheck(ok,k){
+ const format=daily.steps[daily.k].startsWith('ear')?'ear':'type'
+ observe(format,ok,k)
  freeze();record(ok);tone(ok)
  let a=daily,w=W[k]
  if(!ok){
  S.cards[k]=[day(),0]
- if(!a.errors.includes(k)){a.errors.push(k);a.steps.splice(a.steps.length-1,0,'type'+k)}
- }else if(!a.errors.includes(k)&&S.cards[k]?.[0]<=day()){
+ if(!a.errors.includes(k))a.errors.push(k)
+ a.repeats??={}
+ const task=format+k
+ if(!a.repeats[task]){
+   a.repeats[task]=true
+   a.steps.splice(Math.max(a.k+1,a.steps.length-1),0,task)
+ }
+ }else if(!a.errors.includes(k)&&!a.aids?.[a.k]&&S.cards[k]?.[0]<=day()){
  let v=Math.min(5,S.cards[k][1]+1);S.cards[k]=[date([0,1,3,7,14,30][v]),v]
  }
  save()
@@ -207,13 +333,14 @@ function wordCheck(ok,k){
 function finishDay(){
  let a=daily,vals=Object.values(a.attempts).filter(v=>typeof v==='boolean'),right=vals.filter(Boolean).length
  S.history??=[];let result={day:day(),i:d.i,seconds:a.seconds,right,total:vals.length}
+ result.observations=Object.values(a.observations||{}).filter(validObservation)
  if(a.writing)result.writing=a.writing
  if(Object.values(a.attempts).includes('compare'))result.compared=true
  if(a.drafts?.some(Boolean)){S.notes[d.i]=[S.notes[d.i],...a.drafts].filter(Boolean).join('\n\n')}S.history.push(result);delete S.session;daily=null
  if(!S.done.includes(d.i))S.done.push(d.i)
  gain(15+right);celebrate()
  let n=next().i;if(n==d.i)n=(d.i+1)%40
- show(`<div class="study"><h1>Bravo Miho !</h1><p>今日もよくがんばったね！</p><div class="box"><h3>${d.title} · ${fmt(a.seconds)}</h3><p>${right} / ${vals.length} réussites au premier essai · +${15+right} XP de fin</p>${bar(100*right/Math.max(1,vals.length))}${result.compared?'<p>Une phrase comparée sans note.　自己評価は点数に含まれません。</p>':''}<p>${d.f}</p>${d.h}<p><b>À l’oral</b>　${d.n}</p><button class="pill" onclick="speak(1,d.n)">${ico(4)} Écouter</button><p>${a.errors.length?'Mots à revoir · '+a.errors.map(k=>W[k][0]).join(' · '):'Toutes les écoutes et les dictées de mots réussies !'}</p></div><div class="wrap"><button class="pill" onclick="home()">Terminer ici</button></div><h3>${a.round<3?'Encore 10 minutes ?':'À ton rythme'}</h3><p>${D[n].title} · ${D[n].q}</p><button class="btn" onclick="begin(${n},${a.round%3+1})">${a.round==1?'Viser 20 min':a.round==2?'Viser 30 min':'Nouvelle séance'} · +10 min</button><button class="btn" onclick="review()">Réviser librement</button></div>`)
+ show(`<div class="study"><h1>Bravo Miho !</h1><p>今日もよくがんばったね！</p><div class="box"><h3>${d.title} · ${fmt(a.seconds)}</h3><p>${right} / ${vals.length} réussites au premier essai · +${15+right} XP de fin</p>${bar(100*right/Math.max(1,vals.length))}${result.compared?'<p>Une phrase comparée sans note.　自己評価は点数に含まれません。</p>':''}<p>${d.f}</p>${d.h}<p><b>À l’oral</b>　${d.n}</p><button class="pill" onclick="speak(1,d.n)">${ico(4)} Écouter</button><p>${a.errors.length?'Mots à revoir · '+a.errors.map(k=>W[k][0]).join(' · '):'Toutes les écoutes et les dictées de mots réussies !'}</p></div><div class="wrap"><button class="pill" onclick="home()">Terminer ici</button></div><h3>${a.round<3?'Encore 10 minutes ?':'À ton rythme'}</h3><p>${D[n].title} · ${D[n].q}</p><button class="btn" onclick="begin(${n},${a.round%3+1})">${a.round==1?'Viser 20 min':a.round==2?'Viser 30 min':'Nouvelle séance'} · +10 min</button><button class="btn" onclick="review()">Réviser librement</button>${skillsPanel(result.observations)}</div>`)
 }
 function historyPanel(){
  const h=S.history||[],week=h.filter(x=>x.day>=date(-6)),g=week.reduce((n,x)=>n+x.right,0),total=week.reduce((n,x)=>n+x.total,0)
@@ -246,16 +373,22 @@ function studio(){
  a.clip=phrase;a.drafts??=[];save()
  study(`<h2>${name}</h2><p class="tag">Atelier facultatif · objectif dans <span id="remaining">${fmt(left)}</span></p><div class="box"><p>${task}</p><p class="jp">${jp}</p><div class="wrap"><button class="pill" onclick="speak(1,daily.clip)">${ico(4)} Écouter</button><button class="pill" onclick="speak(.75,daily.clip)">Au ralenti</button></div><div class="note"><b>Défi oral · 2 min</b><p id="prompt">40 s de préparation, 45 s de réponse et 35 s pour reformuler.</p><button class="pill" id="oral" data-time="120" onclick="coach()">Lancer le défi</button></div><textarea rows="4" aria-label="Brouillon" placeholder="Mes phrases…" oninput="daily.drafts[daily.extra||0]=this.value;save()">${esc(a.drafts[a.extra||0])}</textarea><details><summary>Vérifier · ヒント</summary><p>${phrase}</p>${hint}</details></div><button class="btn" onclick="daily.extra=(daily.extra||0)+1;studio()">${(a.extra||0)==3?'Voir le bilan':'Atelier suivant'}</button><br><button class="pill" onclick="finishDay()">Terminer et voir mon bilan</button>`)
 }
-const audio=()=>'<div class="wrap"><button class="pill" onclick="speak()">'+ico(4)+' Écouter</button><button class="pill" onclick="speak(.72)">Au ralenti</button></div>'
+const audio=()=>'<div class="wrap"><button class="pill" onclick="speak()">'+ico(4)+' Écouter</button><button class="pill" onclick="aid();speak(.72)">Au ralenti</button></div>'
 const esc=t=>String(t||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function sounds(){let [a,b,c]=[['tu','tout','u は「イ」の舌で唇を丸く。ou は舌を奥に。'],['pain','pont','口の開きと唇の丸みを変え、最後に「ン」を足さず鼻に響かせよう。'],['rue','lu','r は喉の奥、l は舌先を上の歯の裏に。'],['dessert','désert','ss は無声音、母音に挟まれた s は声を出す。'],['ils ont','ils sont','ils ont は z の音でつなぎ、ils sont は s。'],['deux amis','deux livres','母音で始まる amis の前では z の音でつなぐ。'],['beau','bon','bon は鼻母音。最後に n を発音しない。'],['je ne sais pas','je sais pas','会話では ne を省くことも。文章では ne を残そう。']][Math.floor(d.i/5)];return '<details><summary>Prononciation · 発音</summary><p>'+c+'</p><div class="wrap">'+[a,b].map(t=>`<button class="pill" onclick="speak(.78,'${t}')">${ico(4)} ${t}</button>`).join('')+'</div></details>'}
 function run(){
 if(!stage)return pairs(d.w,true)
 let body=''
 if(stage==1)body='<h2>Complète la phrase</h2><p>空欄に入る言葉を選ぼう。</p><div class="box"><h3>'+d.s.replace(/\[.*?\]/,' ____ ')+'</h3></div>'+shuffle([d.a,...d.o]).map(a=>`<button class="opt" onclick="check(this.textContent===d.a)">${a}</button>`).join('')
-if(stage==2){answer=[];words=shuffle(d.f.split(' '));body='<h2>Écoute et reconstruis</h2><p>聞こえた順にタップ。もう一度押すと戻せます。</p>'+audio()+sounds()+'<details><summary>Sans audio · 文字で確認</summary>'+d.f+'</details><div class="wrap sentence"></div><div class="wrap" id="bank"></div><button class="btn" id="verify" onclick="check(answer.map(i=>words[i]).join(\' \')===d.f)">Vérifier</button>'}
+if(stage==2){answer=[];words=shuffle(d.f.split(' '));body='<h2>Écoute et reconstruis</h2><p>聞こえた順にタップ。もう一度押すと戻せます。</p>'+audio()+sounds()+'<details><summary onclick="aid()">Sans audio · 文字で確認</summary>'+d.f+'</details><div class="wrap sentence"></div><div class="wrap" id="bank"></div><button class="btn" id="verify" onclick="check(answer.map(i=>words[i]).join(\' \')===d.f)">Vérifier</button>'}
 if(stage==3)body=writingBox()
-if(stage==4)body=`<h2>À toi de parler</h2><div class="box"><h3>${d.q}</h3><button class="pill" onclick="speak(.87,d.q)">${ico(4)} La question</button><p>Réponds en 3 à 5 phrases. Ajoute un détail et pose une question à ton tour.</p><p class="jp">声に出して3〜5文で答えよう。具体例を加え、相手にも質問してみよう。</p><div class="note"><b>Défi oral · 2 min</b><p id="prompt">40 s de préparation, 45 s de réponse et 35 s pour reformuler.</p><button class="pill" id="oral" data-time="120" onclick="coach()">Lancer le défi</button></div><textarea rows="4" oninput="S.notes[d.i]=this.value;save()" placeholder="Mon carnet · メモ（任意）">${esc(S.notes[d.i])}</textarea><details><summary>Comparer et répéter · お手本</summary><p>Modèle　${d.f}</p><p>${d.j}</p><p>À l’oral　${d.n}</p><button class="pill" onclick="speak(.85,d.n)">${ico(4)} Répéter</button><p>${d.h}</p>主語と動詞、冠詞、時制を確認して、もう一度話してみよう。</details><button class="btn" onclick="advance()">J’ai pratiqué !</button></div>`
+if(stage==4&&daily&&S.notes[d.i])aid()
+if(stage==4)body=`<h2>À toi de parler</h2><div class="box"><h3>${d.q}</h3><button class="pill" onclick="speak(.87,d.q)">${ico(4)} La question</button><p>Réponds en 3 à 5 phrases. Ajoute un détail et pose une question à ton tour.</p><p class="jp">声に出して3〜5文で答えよう。具体例を加え、相手にも質問してみよう。</p><div class="note"><b>Défi oral · 2 min</b><p id="prompt">40 s de préparation, 45 s de réponse et 35 s pour reformuler.</p><button class="pill" id="oral" data-time="120" onclick="coach()">Lancer le défi</button></div><textarea rows="4" oninput="aid();document.getElementById('soloOral')?.remove();S.notes[d.i]=this.value;save()" placeholder="Mon carnet · メモ（任意）">${esc(S.notes[d.i])}</textarea><details><summary onclick="aid();document.getElementById('soloOral')?.remove()">Comparer et répéter · お手本</summary><p>Modèle　${d.f}</p><p>${d.j}</p><p>À l’oral　${d.n}</p><button class="pill" onclick="speak(.85,d.n)">${ico(4)} Répéter</button><p>${d.h}</p>主語と動詞、冠詞、時制を確認して、もう一度話してみよう。</details>${daily?oralChoices():'<button class="btn" onclick="advance()">J’ai pratiqué !</button>'}</div>`
+if(daily){
+ const format=[null,'grammar','listen',writingMode,'talk'][stage]
+ body=body.replace('</h2>','</h2>'+coaching(format))
+ if(format==='grammar'&&guidance(format)==='explain')body=body.replace('<div class="box">','<details><summary onclick="aid()">Indice en japonais</summary>'+d.h+'</details><div class="box">')
+}
 study(body+'<div id="feedback" aria-live="polite"></div>');if(stage==2)bank()}
 // Keep spelling drills strict. Allow equivalent wording in sentence recall.
 const arrival='Je suis arrivée en France il y a trois ans'
@@ -377,6 +510,7 @@ function submitWriting(){
  const verdict=assessPhrase(input.value,d,writingMode==='dictation')
  if(daily){
    const event={mode:writingMode,kind:verdict.kind,help:!!daily.writingHelp}
+   observe(writingMode,verdict.kind==='compare'?'compare':verdict.ok,null,event.help||writingMode==='dictation')
    daily.writing??={first:event}
    daily.writing.last=event
    daily.writingHelp=true
@@ -403,6 +537,8 @@ function norm(t){return t.toLowerCase().replace(/[’'.,?!:;\s-]/g,'')}
 function bank(){let tile=i=>`<button class="opt" onclick="toggle(${i})">${words[i]}</button>`;$('.sentence').innerHTML=answer.map(tile).join('');$('#bank').innerHTML=words.map((w,i)=>answer.includes(i)?'':tile(i)).join('');$('#verify').disabled=answer.length!=words.length;$('#verify').style.opacity=$('#verify').disabled?.5:1}
 function toggle(i){if(answer.includes(i))answer.splice(answer.indexOf(i),1);else answer.push(i);bank()}
 function check(ok,verdict){
+ if(stage===1)observe('grammar',ok)
+ if(stage===2)observe('listen',ok)
 record(ok);
 tone(ok);document.querySelectorAll('.opt,#verify,textarea,.study>.btn').forEach(e=>e.disabled=true)
 let key=d.i*10+stage;if(!ok&&!S.mistakes.includes(key))S.mistakes.push(key);if(ok){S.mistakes=S.mistakes.filter(k=>k!=key);if(mode!=-1)gain(3)}save()
@@ -410,7 +546,7 @@ $('#feedback').innerHTML=`<div class="note ${ok?'':'wrong'}"><b>${verdict?({mode
 function review(){let w=due();show(`<h1>Révisions</h1><div class="box"><h3>${w.length} mots à revoir</h3><p>Les mots difficiles reviennent aujourd’hui, puis après 1, 3, 7, 14 et 30 jours de réussite.</p><button class="btn" onclick="pairs(${w.length?'shuffle(due())':'shuffle(W)'}.slice(0,5),false)">${w.length?'Réviser':'Paires au hasard'}</button></div><h2 class="section">À retravailler · ${S.mistakes.length}</h2>${S.mistakes.map(k=>`<button class="line" onclick="retry(${k})">${D[Math.floor(k/10)].title} · ${['','Grammaire','Écoute','Écriture'][k%10]}</button>`).join('')||'Aucun exercice en attente.'}<h2 class="section">Lexique · 200</h2><input type="search" placeholder="Français ou 日本語" oninput="lex(this.value)"><div id="lex"></div>`,2);lex('')}
 function retry(k){writingMode='free';d=D[Math.floor(k/10)];stage=k%10;mode=3;run()}
 function lex(q){$('#lex').innerHTML=W.filter(w=>w.slice(0,2).some(a=>norm(a).includes(norm(q)))).map(([a,b,k])=>`<div class="between" style="padding:14px 0;border-bottom:1px solid #ddd"><button onclick="speak(.88,W[${k}][0])">${ico(4)} ${a}</button><button onclick="start(${Math.floor(k/5)})">${b}</button></div>`).join('')||'Aucun résultat'}
-function stats(){show(`<h1>Mon bilan</h1>${historyPanel()}<div class="box"><h3>${S.done.length} / 40 leçons</h3>${bar(S.done.length*2.5)}<p>${Object.keys(S.cards).length} mots vus · ${Object.values(S.cards).filter(x=>x[1]>=3).length} revus au moins deux fois à échéance</p><b>${Object.keys(S.days).length} jours actifs</b><div class="wrap">${Array.from({length:7},(_,i)=>'<div class="badge" style="background:'+(S.days[date(i-6)]?'#c8f3d7':'#efefea')+'">'+date(i-6).slice(5).split('-').reverse().join('/')+'<br>'+ (S.days[date(i-6)]||0)+' XP</div>').join('')}</div><button class="pill" onclick="settings()">Sauvegarde et réglages</button></div><h2 class="section">Mon carnet</h2>${D.filter(a=>S.notes[a.i]).map(a=>`<details><summary>${a.title}</summary><p style="white-space:pre-wrap">${esc(S.notes[a.i])}</p><button class="link" onclick="start(${a.i},2)">Reprendre</button></details>`).join('')||'Tes réponses libres seront conservées ici.'}`,3)}
+function stats(){show(`<h1>Mon bilan</h1>${skillsPanel(recent(),true)}${historyPanel()}<div class="box"><h3>${S.done.length} / 40 leçons</h3>${bar(S.done.length*2.5)}<p>${Object.keys(S.cards).length} mots vus · ${Object.values(S.cards).filter(x=>x[1]>=3).length} revus au moins deux fois à échéance</p><b>${Object.keys(S.days).length} jours actifs</b><div class="wrap">${Array.from({length:7},(_,i)=>'<div class="badge" style="background:'+(S.days[date(i-6)]?'#c8f3d7':'#efefea')+'">'+date(i-6).slice(5).split('-').reverse().join('/')+'<br>'+ (S.days[date(i-6)]||0)+' XP</div>').join('')}</div><button class="pill" onclick="settings()">Sauvegarde et réglages</button></div><h2 class="section">Mon carnet</h2>${D.filter(a=>S.notes[a.i]).map(a=>`<details><summary>${a.title}</summary><p style="white-space:pre-wrap">${esc(S.notes[a.i])}</p><button class="link" onclick="start(${a.i},2)">Reprendre</button></details>`).join('')||'Tes réponses libres seront conservées ici.'}`,3)}
 let offline=location.protocol=='file:'?'Fichier autonome':'Vérification en cours…'
 function settings(){show(`<div class="study"><h1>Réglages</h1><div class="box"><h3>Hors ligne · オフライン</h3><b id="state">${offline}</b><p>Sur iPhone, ouvre le site dans Safari, puis Partager et Sur l’écran d’accueil. Ouvre ensuite l’application en ligne et vérifie ici la disponibilité hors ligne avant de passer en mode avion.</p><p>Voix française intégrée · Kokoro, Siwis. Monte le volume multimédia et vérifie la sortie Bluetooth. 音声はオフラインでも使えます。</p><button class="pill" onclick="speak(.9,'Bonjour Miho !')">Tester la voix française</button><p id="soundcheck" role="status"></p><div class="wrap"><button class="pill" onclick="speak(.75,'Bonjour Miho !')">Test lent</button><button class="pill" onclick="tone(true,true)">Test réussite</button><button class="pill" onclick="tone(false,true)">Test erreur</button><button class="pill" onclick="S.readPairs=S.readPairs===false;save();settings()">Lecture des paires · ${S.readPairs===false?'Non':'Oui'}</button></div><br><button class="pill" onclick="S.sound=!S.sound;save();settings()">Sons du jeu · ${S.sound?'Activés':'Désactivés'}</button></div><div class="box"><h3>Progression locale</h3><p>${storageOK?'Les données restent dans ce navigateur.':'Stockage indisponible.'} Exporte une copie avant de changer d’appareil ou d’effacer tes données.</p><button class="pill" onclick="backup()">Exporter mon bilan</button><p>Restaurer une sauvegarde</p><input type="file" accept=".json" onchange="restore(this.files[0])"></div></div>`)}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Mimosa-'+day()+'.json';a.click()}
