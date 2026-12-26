@@ -515,7 +515,7 @@ function draw(){
       button.append(art)
     }
     button.append(label)
-    button.onclick=event=>{if(stage===expected&&!(event?.detail>1))callback()}
+    button.onclick=event=>{if(stage===expected&&!(stage===5&&event?.detail>1))callback()}
     actions.append(button)
     return button
   }

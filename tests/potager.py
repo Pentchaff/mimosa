@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--disable-gpu'])
-    context=b.new_context(viewport={'width':375,'height':800},has_touch=True)
+    context=b.new_context(viewport={'width':int(os.getenv('WIDTH','375')),'height':800},has_touch=True)
     page=context.new_page()
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
