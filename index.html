@@ -155,7 +155,7 @@ setInterval(()=>{
 // Les observations restent dans la séance puis passent dans history au bilan.
 // Une étape rejouée ne crée pas une seconde preuve d’autonomie.
 const skills={read:'Reconnaître',hear:'Comprendre à l’oreille',write:'Écrire',talk:'Parler spontanément'}
-const formats={pairs:'read',grammar:'read',story:'read',ear:'hear',listen:'hear',type:'write',free:'write',dictation:'write',talk:'talk'}
+const formats={sayAgain:'talk',writeAgain:'write',pairs:'read',grammar:'read',story:'read',ear:'hear',listen:'hear',type:'write',free:'write',dictation:'write',talk:'talk'}
 function aid(){
  if(!daily)return
  daily.aids??={}
@@ -255,7 +255,141 @@ function skillsPanel(list,full=false){
    (write?'<p>À écrire · '+esc(write[0])+'</p>':'')+'</div>':''
  return '<section class="box abilities"><h3>'+(full?'Mes quatre compétences':'Ma séance')+'</h3>'+
    (full?'<p>Premiers essais des 60 dernières séances. Ouvre une compétence pour voir les mots et les leçons.</p>':'')+
-   rows+action+'<small>Oral en autoévaluation · Aucun enregistrement</small></section>'
+   rows+action+'<small>Oral et défis en autoévaluation · Aucun enregistrement audio</small></section>'
+}
+// Les dates ISO représentent des jours locaux, sans durée en heures ni décalage d’été.
+const contexts=`
+Au club de danse|ダンスを始めて2年。今も続けていると伝えて。|Je fais de la danse depuis deux ans.|Au bureau|この会社で働き始めて6か月。今も働いていると伝えて。|Je travaille ici depuis six mois.
+À la gare|電車は10分前に出たと伝えて。|Le train est parti il y a dix minutes.|Au téléphone|昨日ではなく、2日前にメールを送ったと説明して。|J’ai envoyé le mail il y a deux jours.
+À la piscine|昨日は1時間泳いだと話して。|Hier, j’ai nagé pendant une heure.|Au festival|去年の夏、3日間ボランティアをしたと話して。|L’été dernier, j’ai été bénévole pendant trois jours.
+Après le sport|走った後はシャワーを浴びると話して。|Après la course, je me douche.|Avant de sortir|出かける前に髪をとかすと伝えて。|Je me coiffe avant de sortir.
+Au cinéma|毎週火曜に映画を見に行くと伝えて。|Le mardi, je vais au cinéma.|Chez le boulanger|毎週日曜はクロワッサンを買うと話して。|Le dimanche, j’achète des croissants.
+Chez le fromager|チーズを少し、丁寧に注文して。|Je voudrais du fromage, s’il vous plaît.|Dans la cuisine|スープに塩を入れると伝えて。|Je mets du sel dans la soupe.
+Chez le fleuriste|小さくて白いバラを2本頼んで。|Je voudrais deux petites roses blanches.|À la plage|小さいタオルを3枚持ってきたと伝えて。|J’ai apporté trois petites serviettes.
+Au café|紅茶を1杯頼んで。|Je voudrais une tasse de thé.|Pour la fête|りんごジュースを2本買うと伝えて。|Je vais acheter deux bouteilles de jus de pomme.
+Au dessert|チョコよりバニラの方が好きだと話して。|Je préfère la vanille au chocolat.|En voyage|飛行機より電車が好きだと伝えて。|Je préfère le train à l’avion.
+À l’hôtel|毛布をもう1枚もらえるか丁寧に聞いて。|On pourrait avoir une couverture de plus ?|En terrasse|日陰の席に移れるか丁寧に聞いて。|On pourrait s’installer à l’ombre ?
+Dans le bus|次のバス停で降りると伝えて。|Je descends au prochain arrêt.|Dans le train|次の駅で乗り換えると伝えて。|Je change de train à la prochaine gare.
+Devant la poste|郵便局の先で左に曲がるよう案内して。|Tournez à gauche après la poste.|Dans le musée|階段の手前で右に曲がるよう案内して。|Tournez à droite avant l’escalier.
+À la pharmacie|今朝から頭が痛いと伝えて。|J’ai mal à la tête depuis ce matin.|Après la randonnée|昨日から足が痛いと伝えて。|J’ai mal aux pieds depuis hier.
+À la bibliothèque|カードが必要か質問して。|Est-ce que je dois avoir une carte ?|Au guichet|ここでサインすればいいか聞いて。|Est-ce que je dois signer ici ?
+Une adresse|住所をもう一度言ってもらって。|Vous pouvez répéter l’adresse, s’il vous plaît ?|Une annonce|出発時刻をもう一度言ってもらって。|Vous pouvez répéter l’heure du départ ?
+Au marché de Noël|昨日プレゼントを買ったと話して。|Hier, j’ai acheté un cadeau.|Après le concert|昨夜は友達と歌ったと伝えて。|Hier soir, j’ai chanté avec des amis.
+À l’école|子どもの頃、よくピアノを弾いていたと話して。|Petite, je jouais souvent du piano.|Les vacances|昔は毎年夏に海で泳いでいたと話して。|Avant, je nageais dans la mer chaque été.
+Dans le jardin|読書中に突然ベルが鳴ったと伝えて。|Je lisais quand la sonnette a retenti.|Sur le quai|電車を待っていたら友達が来たと話して。|J’attendais le train quand mon amie est arrivée.
+À la caisse|支払いの時、財布を忘れていたことに気づいたと話して。|À la caisse, j’ai vu que j’avais oublié mon portefeuille.|Devant la porte|鍵をなくしていたことに気づいたと話して。|J’ai compris que j’avais perdu mes clés.
+Samedi matin|明日、一緒にケーキを作る予定だと話して。|Demain, on va faire un gâteau.|À vélo|日曜は一緒にサイクリングする予定だと話して。|Dimanche, on va faire du vélo.
+Un stylo|友達のペンを今返すと、代名詞で伝えて。|Ton stylo, je te le rends maintenant.|Un reçu|友達にレシートを今晩送ると、代名詞で伝えて。|Le reçu, je te le transmets ce soir.
+Un anniversaire|兄に電話すると、代名詞で伝えて。|Mon frère, je lui téléphone.|Une collègue|同僚の女性にメールを送ると、代名詞で話して。|Ma collègue, je lui envoie un mail.
+À la piscine|プールには週2回行くと、場所を繰り返さずに伝えて。|La piscine, j’y vais deux fois par semaine.|À la montagne|山には電車で行くと、場所を代名詞にして話して。|À la montagne, j’y vais en train.
+Au verger|りんごを3個買うと、代名詞で伝えて。|Des pommes, j’en achète trois.|À table|スープをもう少しもらいたいと、代名詞で伝えて。|De la soupe, j’en voudrais encore un peu.
+Un livre|これが今読んでいる本だと一文で伝えて。|C’est le livre que je lis en ce moment.|Une photo|これが昨日撮った写真だと一文で伝えて。|C’est la photo que j’ai prise hier.
+Un film|友達を今晩映画に誘って。|Ça te dirait de voir un film ce soir ?|Un café|同僚を明日コーヒーに誘って。|Ça te dirait de prendre un café demain ?
+Un pique-nique|晴れたら外で食べられると伝えて。|S’il fait beau, on pourra manger dehors.|Une réunion|早く終わったら電話できると伝えて。|Si je finis tôt, je pourrai t’appeler.
+Une correspondance|8時前に出発しなければならないと話して。|Il faut que je parte avant huit heures.|Une inscription|明日書類を持っていかなければならないと伝えて。|Il faut que j’apporte le dossier demain.
+Un trajet|友達の立場ならバスに乗ると助言して。|À ta place, je prendrais le bus.|Un achat|友達の立場ならセールまで待つと助言して。|À ta place, j’attendrais les soldes.
+Un balcon|庭があればトマトを育てるのに、と話して。|Si j’avais un jardin, je cultiverais des tomates.|Une semaine libre|1週間休みがあれば京都に行くのに、と話して。|Si j’avais une semaine de libre, j’irais à Kyoto.
+Après le film|この映画は面白いと思うと伝えて。|Je pense que ce film est intéressant.|En réunion|この案は実現できると思うと話して。|Je pense que cette idée est réalisable.
+Deux valises|赤いスーツケースの方が青い方より軽いと伝えて。|La valise rouge est plus légère que la bleue.|Deux itinéraires|この道の方がもう一方より短いと伝えて。|Ce chemin est plus court que l’autre.
+Un match annulé|雨のせいで試合が中止になったと伝えて。|Le match a été annulé à cause de la pluie.|Dans les bouchons|渋滞のせいで遅れたと謝って。|Désolée, je suis en retard à cause des bouchons.
+Une livraison|荷物が今日届くか疑わしいと伝えて。|Je doute que le colis arrive aujourd’hui.|Un rendez-vous|彼が時間通りに来られるか疑わしいと伝えて。|Je doute qu’il puisse venir à l’heure.
+Une sortie|雨でも散歩に行くと話して。|Même s’il pleut, je vais me promener.|Un défi|難しくても挑戦したいと話して。|Même si c’est difficile, je veux essayer.
+Un horaire|言いたかったのは、電車は9時に出るということだと説明して。|Ce que je voulais dire, c’est que le train part à neuf heures.|Un budget|言いたかったのは、もう少し待とうということだと説明して。|Ce que je voulais dire, c’est qu’on devrait attendre un peu.
+Un appel|彼は翌日電話すると言った、と伝えて。|Il a dit qu’il appellerait le lendemain.|Un déménagement|彼女は翌月引っ越すと言っていた、と伝えて。|Elle m’a dit qu’elle déménagerait le mois suivant.
+Une réservation|予約確認をお願いする丁寧なメールを一文で書いて。|Je vous remercie de bien vouloir confirmer ma réservation.|Une facture|請求書の送付を丁寧なメールで依頼して。|Je vous remercie de bien vouloir me transmettre la facture.
+Une exposition|これが話していた展覧会だと伝えて。|C’est l’exposition dont je t’ai parlé.|Un outil|これが必要な道具だと一文で説明して。|C’est l’outil dont j’ai besoin.
+Un train manqué|知っていたらタクシーに乗ったのに、と話して。|Si j’avais su, j’aurais pris un taxi.|Un concert complet|知っていたらもっと早く予約したのに、と話して。|Si j’avais su, j’aurais réservé plus tôt.
+`.trim().split('\n').map(row=>row.split('|'))
+const prompts='depuis|il y a|pendant|me|le + jour|du|petites|de|préférer… à|on pourrait|à + lieu|tournez|avoir mal à|est-ce que|répéter|passé composé|imparfait|imparfait + passé composé|plus-que-parfait|aller + infinitif|te le|lui|y|en|que|ça te dirait|si + présent, futur|il faut que|à ta place|si + imparfait|je pense que|plus… que|à cause de|je doute que|même si|ce que|conditionnel|je vous remercie de|dont|si + plus-que-parfait'.split('|')
+function plusDays(iso,n){
+ const t=Date.parse(iso+'T00:00:00Z')
+ if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==iso)return null
+ return new Date(t+n*86400000).toISOString().slice(0,10)
+}
+function planRecall(history,today){
+ const start=new Map(),seen=new Map(),later=new Set()
+ let count=0
+ for(const row of history){
+   if(Number.isInteger(row.i)&&D[row.i]&&plusDays(row.day,0)&&(!start.has(row.i)||row.day<start.get(row.i)))start.set(row.i,row.day)
+   if(!Array.isArray(row.recalls))continue
+   for(const r of row.recalls){
+     if(!r||!Number.isInteger(r.i)||!D[r.i]||![3,7].includes(r.gap)||!plusDays(r.day,0))continue
+     if(r.day===today)count++
+     if(r.skip){if(r.day===today)later.add(r.i);continue}
+     seen.set(r.i+'-'+r.gap,r.day)
+   }
+ }
+ const queue=[]
+ for(const [i,base] of start){
+   if(seen.has(i+'-7')||later.has(i))continue
+   const first=seen.get(i+'-3'),gap=first?7:3
+   let due=plusDays(base,gap)
+   if(first&&due<=first)due=plusDays(first,1)
+   queue.push({i,gap,due})
+ }
+ queue.sort((a,b)=>a.due.localeCompare(b.due)||a.i-b.i)
+ return {queue,now:queue.filter(r=>r.due<=today).slice(0,Math.max(0,2-count))}
+}
+function recallPanel(){
+ const {queue,now}=planRecall(S.history||[],day())
+ const pending=S.session?.recalls?.filter(r=>!r.day)||[]
+ const current=S.session?pending:now
+ const dateLabel=t=>t.slice(8)+'/'+t.slice(5,7)
+ const status=current.length?current.length+' défi'+(current.length>1?'s':'')+' dans ta séance':
+   !queue.length?'Les défis arrivent trois et sept jours après une nouvelle leçon.':
+   queue[0].due<=day()?'Un défi attend la prochaine séance disponible.':'Prochain défi le '+dateLabel(queue[0].due)
+ const done=recent().filter(o=>o.format==='sayAgain'||o.format==='writeAgain').reverse().slice(0,6)
+ return `<section class="box"><h3>Changer de situation</h3><p>${status}</p>
+ ${current.length?'<button class="pill" onclick="start(S.session?.i??next().i)">Rejoindre la séance</button>':''}
+ ${done.map(o=>`<p><b>${D[+o.id.slice(1)]?.title||''}</b> · J+${o.gap===7?7:3}<br><small>${o.format==='sayAgain'?'Oral':'Écrit'} · ${o.first?(o.help?'avec indice':'sans aide'):'à retravailler'} · ${dateLabel(o.day)}</small></p>`).join('')}
+ ${done.length?'<small>Autoévaluation · Sans note</small>':''}</section>`
+}
+function recallScene(draft=''){
+ const r=daily.recalls[daily.k],offset=r.gap===3?0:3
+ const [title,task,model]=contexts[r.i].slice(offset)
+ const lead=`<p class="tag">Défi · J+${r.gap}</p><h2>${title}</h2><p class="box" lang="ja">${task}</p>`
+ if(r.shown){
+   study(lead+`${draft?'<p style="overflow-wrap:anywhere">'+esc(draft)+'</p>':''}<div class="note"><small>Une réponse possible</small><h3>${model}</h3><b>${prompts[r.i]}</b></div>
+    <p>As-tu utilisé cette tournure dans ta réponse ?</p><p class="jp">同じ文でなくても、この表現を使えたらOK。</p>
+    <div class="wrap"><button class="btn" onclick="gradeRecall(true)">${r.help?'Oui, avec un indice':'Oui, sans aide'}</button>
+    <button class="pill" onclick="gradeRecall(false)">À retravailler</button></div><p><small>Autoévaluation sans note · Aucun enregistrement audio</small></p>`)
+   return
+ }
+ study(lead+`<p>Réponds en français, à voix haute ou par écrit.</p>
+ <div class="wrap"><button class="pill" onclick="recallHint()">Un indice · ヒント</button><b id="recallHint">${r.help?prompts[r.i]:''}</b></div>
+ <p><button class="btn" onclick="revealRecall(false)">J’ai répondu à voix haute</button></p>
+ <label for="recallDraft">Ou écris ta réponse</label>
+ <textarea id="recallDraft" rows="3" lang="fr" placeholder="Ta phrase…" autocomplete="off"></textarea>
+ <button class="pill" onclick="revealRecall(true)">Comparer ma phrase</button>
+ <p><button class="link" onclick="gradeRecall(null)">Reporter à demain</button></p>`)
+}
+function recallHint(){
+ const r=daily.recalls[daily.k]
+ r.help=true
+ $('#recallHint').textContent=prompts[r.i]
+ save()
+}
+function revealRecall(written){
+ const r=daily.recalls[daily.k],draft=written?$('#recallDraft').value.trim():''
+ if(written&&!draft){$('#recallDraft').focus();return}
+ r.shown=true;r.written=written
+ save()
+ recallScene(draft)
+}
+function gradeRecall(ok){
+ if(!daily||daily.steps[daily.k]!=='recall')return
+ const r=daily.recalls[daily.k]
+ if(r.day||r.shown!==(ok!==null))return
+ r.day=day()
+ if(ok===null)r.skip=true
+ else{
+   const format=r.written?'writeAgain':'sayAgain'
+   const id='l'+r.i
+   daily.observations??={}
+   daily.observations[daily.k+'-'+id]={id,format,skill:formats[format],day:r.day,gap:r.gap,first:ok,last:ok,help:r.help}
+   if(ok)tone(true)
+ }
+ advance()
 }
 function begin(i,round=1){
  let old=shuffle(due()).filter(w=>Math.floor(w[2]/5)!=i).slice(0,5)
@@ -265,7 +399,9 @@ function begin(i,round=1){
  let steps=['intro','pairs',...shuffle(fresh).map(w=>'ear'+w[2]),'grammar','listen','dictate','story',...shuffle(pool).map(w=>'type'+w[2]),'echo','talk']
  if(earReview&&!fresh.includes(earReview))steps.splice(2,0,'ear'+earReview[2])
  if(old.length)steps.splice(2,0,'mix')
- daily=S.session={i,round,seconds:0,k:0,steps,pool:pool.map(w=>w[2]),attempts:{},errors:[],xp:0}
+ const recalls=planRecall(S.history||[],day()).now.map(r=>({...r,shown:false,help:false}))
+ steps.unshift(...recalls.map(()=>'recall'))
+ daily=S.session={i,round,recalls,seconds:0,k:0,steps,pool:pool.map(w=>w[2]),attempts:{},errors:[],xp:0}
  save();resumeDay()
 }
 function resumeDay(){daily=S.session;d=D[daily.i];mode=-1;dailyStep()}
@@ -277,6 +413,7 @@ function dailyStep(){
  let a=daily,t=a.steps[a.k]
  if(!t)return studio()
  save()
+ if(t==='recall')return recallScene()
  if(t=='intro')return study(`<h2>${d.title}</h2><div class="note"><b>Objectif · 10 min</b><p>2 min de vocabulaire · 3 min d’écoute et de grammaire · 3 min de lecture et d’écriture · 2 min de conversation</p></div><p>Écoute chaque mot et répète-le deux fois. Ensuite, cache le français et essaie de le retrouver.</p><p class="jp">2回ずつ声に出し、次に日本語だけで思い出そう。</p><div class="wrap"><button class="pill" onclick="document.querySelector('.cards').classList.toggle('hideFR')">Masquer / afficher le français</button></div><div class="cards">${d.w.map(([fr,j,k])=>`<button class="line" onclick="speak(1,W[${k}][0])">${ico(4)}<strong>${fr}</strong><span>${j}</span></button>`).join('')}</div><button class="btn" onclick="advance()">Jouer aux paires</button>`)
  if(t=='pairs'||t=='mix'){stage=0;return pairs(t=='pairs'?d.w:a.pool.map(k=>W[k]),true)}
  if(t=='story'){
@@ -333,6 +470,7 @@ function wordCheck(ok,k){
 function finishDay(){
  let a=daily,vals=Object.values(a.attempts).filter(v=>typeof v==='boolean'),right=vals.filter(Boolean).length
  S.history??=[];let result={day:day(),i:d.i,seconds:a.seconds,right,total:vals.length}
+ if(a.recalls?.length)result.recalls=a.recalls.filter(r=>r.day)
  result.observations=Object.values(a.observations||{}).filter(validObservation)
  if(a.writing)result.writing=a.writing
  if(Object.values(a.attempts).includes('compare'))result.compared=true
@@ -543,10 +681,10 @@ record(ok);
 tone(ok);document.querySelectorAll('.opt,#verify,textarea,.study>.btn').forEach(e=>e.disabled=true)
 let key=d.i*10+stage;if(!ok&&!S.mistakes.includes(key))S.mistakes.push(key);if(ok){S.mistakes=S.mistakes.filter(k=>k!=key);if(mode!=-1)gain(3)}save()
 $('#feedback').innerHTML=`<div class="note ${ok?'':'wrong'}"><b>${verdict?({model:'Exact !',variant:'Autre formulation correcte',minor:'Bien compris · petit détail',retry:'À reprendre'})[verdict.kind]:ok?'Très bien !　正解！':stage==3?'Une formulation possible · 別の言い方もあります':'On reprend ensemble　もう一度！'}</b>${verdict?'<p>'+verdict.note+'</p>':''}<h3>${d.f}</h3>${d.j}${verdict?'':'<p>'+d.h+'</p>'}${audio()}<small>Répète la phrase à voix haute.　声に出してみよう。</small></div>${ok?'':'<button class="pill" onclick="run()">Réessayer</button>'}<button class="btn" onclick="advance()">Continuer</button>`;$('#feedback').scrollIntoView({block:'nearest'})}
-function review(){let w=due();show(`<h1>Révisions</h1><div class="box"><h3>${w.length} mots à revoir</h3><p>Les mots difficiles reviennent aujourd’hui, puis après 1, 3, 7, 14 et 30 jours de réussite.</p><button class="btn" onclick="pairs(${w.length?'shuffle(due())':'shuffle(W)'}.slice(0,5),false)">${w.length?'Réviser':'Paires au hasard'}</button></div><h2 class="section">À retravailler · ${S.mistakes.length}</h2>${S.mistakes.map(k=>`<button class="line" onclick="retry(${k})">${D[Math.floor(k/10)].title} · ${['','Grammaire','Écoute','Écriture'][k%10]}</button>`).join('')||'Aucun exercice en attente.'}<h2 class="section">Lexique · 200</h2><input type="search" placeholder="Français ou 日本語" oninput="lex(this.value)"><div id="lex"></div>`,2);lex('')}
+function review(){let w=due();show(`<h1>Révisions</h1>${recallPanel()}<div class="box"><h3>${w.length} mots à revoir</h3><p>Les mots difficiles reviennent aujourd’hui, puis après 1, 3, 7, 14 et 30 jours de réussite.</p><button class="btn" onclick="pairs(${w.length?'shuffle(due())':'shuffle(W)'}.slice(0,5),false)">${w.length?'Réviser':'Paires au hasard'}</button></div><h2 class="section">À retravailler · ${S.mistakes.length}</h2>${S.mistakes.map(k=>`<button class="line" onclick="retry(${k})">${D[Math.floor(k/10)].title} · ${['','Grammaire','Écoute','Écriture'][k%10]}</button>`).join('')||'Aucun exercice en attente.'}<h2 class="section">Lexique · 200</h2><input type="search" placeholder="Français ou 日本語" oninput="lex(this.value)"><div id="lex"></div>`,2);lex('')}
 function retry(k){writingMode='free';d=D[Math.floor(k/10)];stage=k%10;mode=3;run()}
 function lex(q){$('#lex').innerHTML=W.filter(w=>w.slice(0,2).some(a=>norm(a).includes(norm(q)))).map(([a,b,k])=>`<div class="between" style="padding:14px 0;border-bottom:1px solid #ddd"><button onclick="speak(.88,W[${k}][0])">${ico(4)} ${a}</button><button onclick="start(${Math.floor(k/5)})">${b}</button></div>`).join('')||'Aucun résultat'}
-function stats(){show(`<h1>Mon bilan</h1>${skillsPanel(recent(),true)}${historyPanel()}<div class="box"><h3>${S.done.length} / 40 leçons</h3>${bar(S.done.length*2.5)}<p>${Object.keys(S.cards).length} mots vus · ${Object.values(S.cards).filter(x=>x[1]>=3).length} revus au moins deux fois à échéance</p><b>${Object.keys(S.days).length} jours actifs</b><div class="wrap">${Array.from({length:7},(_,i)=>'<div class="badge" style="background:'+(S.days[date(i-6)]?'#c8f3d7':'#efefea')+'">'+date(i-6).slice(5).split('-').reverse().join('/')+'<br>'+ (S.days[date(i-6)]||0)+' XP</div>').join('')}</div><button class="pill" onclick="settings()">Sauvegarde et réglages</button></div><h2 class="section">Mon carnet</h2>${D.filter(a=>S.notes[a.i]).map(a=>`<details><summary>${a.title}</summary><p style="white-space:pre-wrap">${esc(S.notes[a.i])}</p><button class="link" onclick="start(${a.i},2)">Reprendre</button></details>`).join('')||'Tes réponses libres seront conservées ici.'}`,3)}
+function stats(){show(`<h1>Mon bilan</h1>${skillsPanel(recent(),true)}${recallPanel()}${historyPanel()}<div class="box"><h3>${S.done.length} / 40 leçons</h3>${bar(S.done.length*2.5)}<p>${Object.keys(S.cards).length} mots vus · ${Object.values(S.cards).filter(x=>x[1]>=3).length} revus au moins deux fois à échéance</p><b>${Object.keys(S.days).length} jours actifs</b><div class="wrap">${Array.from({length:7},(_,i)=>'<div class="badge" style="background:'+(S.days[date(i-6)]?'#c8f3d7':'#efefea')+'">'+date(i-6).slice(5).split('-').reverse().join('/')+'<br>'+ (S.days[date(i-6)]||0)+' XP</div>').join('')}</div><button class="pill" onclick="settings()">Sauvegarde et réglages</button></div><h2 class="section">Mon carnet</h2>${D.filter(a=>S.notes[a.i]).map(a=>`<details><summary>${a.title}</summary><p style="white-space:pre-wrap">${esc(S.notes[a.i])}</p><button class="link" onclick="start(${a.i},2)">Reprendre</button></details>`).join('')||'Tes réponses libres seront conservées ici.'}`,3)}
 let offline=location.protocol=='file:'?'Fichier autonome':'Vérification en cours…'
 function settings(){show(`<div class="study"><h1>Réglages</h1><div class="box"><h3>Hors ligne · オフライン</h3><b id="state">${offline}</b><p>Sur iPhone, ouvre le site dans Safari, puis Partager et Sur l’écran d’accueil. Ouvre ensuite l’application en ligne et vérifie ici la disponibilité hors ligne avant de passer en mode avion.</p><p>Voix française intégrée · Kokoro, Siwis. Monte le volume multimédia et vérifie la sortie Bluetooth. 音声はオフラインでも使えます。</p><button class="pill" onclick="speak(.9,'Bonjour Miho !')">Tester la voix française</button><p id="soundcheck" role="status"></p><div class="wrap"><button class="pill" onclick="speak(.75,'Bonjour Miho !')">Test lent</button><button class="pill" onclick="tone(true,true)">Test réussite</button><button class="pill" onclick="tone(false,true)">Test erreur</button><button class="pill" onclick="S.readPairs=S.readPairs===false;save();settings()">Lecture des paires · ${S.readPairs===false?'Non':'Oui'}</button></div><br><button class="pill" onclick="S.sound=!S.sound;save();settings()">Sons du jeu · ${S.sound?'Activés':'Désactivés'}</button></div><div class="box"><h3>Progression locale</h3><p>${storageOK?'Les données restent dans ce navigateur.':'Stockage indisponible.'} Exporte une copie avant de changer d’appareil ou d’effacer tes données.</p><button class="pill" onclick="backup()">Exporter mon bilan</button><p>Restaurer une sauvegarde</p><input type="file" accept=".json" onchange="restore(this.files[0])"></div></div>`)}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Mimosa-'+day()+'.json';a.click()}
