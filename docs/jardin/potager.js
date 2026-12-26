@@ -49,11 +49,11 @@ const potager=(()=>{
     while(ledger.cursor<history.length){
       const h=history[ledger.cursor++]
       if(!index(h?.i,40)||!nat(h.total))return old
-      ledger.balance+=Math.max(0,h.total-(ledger.partial[h.i]||0))
+      ledger.balance+=Math.max(0,h.total+Number(h.compared===true)-(ledger.partial[h.i]||0))
       ledger.partial={}
     }
     if(index(session?.i,40)&&session.attempts){
-      const n=Object.values(session.attempts).filter(v=>typeof v==='boolean').length
+      const n=Object.values(session.attempts).filter(v=>typeof v==='boolean'||v==='compare').length
       const previous=ledger.partial[session.i]||0
       if(n>previous){
         if(old.study)ledger.balance+=n-previous

@@ -1,11 +1,12 @@
 """Depuis la racine, avec Playwright Python et Chromium : python3 tests/reprise.py"""
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 legacy = dict(done=[4], days={"2025-01-01": 21}, cards={"2": ["2025-01-02", 1]},
               notes={"4": "テスト"}, mistakes=[11], sound=True)
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--disable-gpu'])
     for width in (360, 1280):
         page = browser.new_page(viewport=dict(width=width, height=800), service_workers="block")
         errors = []

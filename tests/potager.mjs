@@ -90,3 +90,10 @@ time+=86400000
 serve('tick')
 assert.equal(game.order(terrace),null)
 console.log('8 épisodes, absences, dépannage et service unique OK')
+
+const free=game.sync(game.fresh(time),{})
+const compared=game.sync(free,{session:{i:0,attempts:{1:'compare'}}})
+assert.equal(compared.study.balance,1)
+const closed={history:[{i:0,total:0,compared:true}]}
+assert.equal(game.sync(compared,closed).study.balance,1)
+assert.equal(game.sync(free,closed).study.balance,1)

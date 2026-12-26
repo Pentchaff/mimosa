@@ -46,3 +46,18 @@ assert.deepEqual(after.notes,legacy.notes)
 assert.deepEqual(after.cards,legacy.cards)
 assert.deepEqual(after.mistakes,[11])
 console.log('Reprise, durée, premier essai, XP et appels audio OK')
+
+const grade=(phrase,strict=false,i=0)=>run('assessPhrase('+JSON.stringify(phrase)+',D['+i+'],'+strict+')')
+assert.equal(run("D.length===40 && D.every(l=>assessPhrase(l.f,l,true).kind==='model' && assessPhrase(otherWays[l.i],l).ok && !assessPhrase(otherWays[l.i],l,true).ok)"),true)
+assert.equal(grade("Je suis arrivée en France il y a ３ans et j’y suis encore").kind,'minor')
+assert.equal(grade("J’habite ici depuis trois ans.").kind,'variant')
+assert.equal(grade("Je habite ici depuis trois ans.").kind,'minor')
+assert.equal(grade("J’habite ici pendant trois ans").kind,'retry')
+assert.equal(grade("Je n’habite pas ici depuis trois ans.").kind,'retry')
+assert.equal(grade("J’habite ici depuis trois ans.",true).kind,'retry')
+assert.equal(grade("Cela fait trois ans que je réside en France.").kind,'compare')
+for(const n of ['4','13','3,5','-3','3.5','trois mois']){
+  assert.equal(grade("Je suis arrivée en France il y a "+n+"ans et j’y suis encore").ok,false)
+}
+assert.equal(grade("Je suis arrivée en France il y a 4ans et j’y suis encore").kind,'retry')
+console.log('40 modèles, variantes, dictées, élision et durées OK')
