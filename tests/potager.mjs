@@ -38,3 +38,30 @@ assert.ok(s.stock.slice(6).every(Boolean))
 assert.equal(s.coins,0)
 assert.throws(()=>game.validate({...s,schema:3}))
 console.log('8 recettes, reprises, récoltes, horloge, ventes et pot OK')
+
+// Profil préexistant, alternance entre leçons, bilan, restauration et nouvelle tentative.
+const history=[{i:3,total:12}]
+let garden=game.sync(game.fresh(time),{history,session:{i:2,attempts:{0:true}}})
+assert.equal(garden.study.balance,0)
+const session={i:2,attempts:{0:true,1:false}}
+garden=game.sync(garden,{history,session})
+assert.equal(garden.study.balance,1)
+assert.equal(game.sync(garden,{history,session}),garden)
+garden=game.sync(garden,{history,session:{i:4,attempts:{1:true}}})
+garden=game.sync(garden,{history,session})
+assert.equal(garden.study.balance,2)
+history.push({i:2,total:3})
+garden=game.sync(garden,{history})
+assert.equal(garden.study.balance,3)
+assert.equal(game.sync(garden,{history:[]}),garden)
+assert.equal(game.sync(garden,{history}),garden)
+for(const i of [6,0,11]){
+  const action={type:'redeem',i,rev:garden.rev}
+  garden=game.apply(garden,action,time)
+  assert.throws(()=>game.apply(garden,action,time))
+}
+assert.equal(garden.seeds[0],2)
+assert.equal(garden.stock[6],2)
+assert.throws(()=>game.apply(garden,{type:'redeem',i:3,rev:garden.rev},time))
+assert.equal(game.sync(garden,{history,session}).study.balance,2)
+console.log('Récompenses, historique et reprise OK')
