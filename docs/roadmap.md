@@ -18,7 +18,7 @@ Chaque ligne peut servir de lot de travail. Les numéros sont internes au plan. 
 | M04 | M02 | Isoler les observations pédagogiques et adapter la leçon du marché | Distinguer premier essai, aide et modalité, accepter les variantes FR/JA prévues | À faire |
 | M05 | M02 | Développer cultures, inventaire, recettes et récompenses | Huit recettes accessibles sans hasard, aucun solde négatif ni doublon après reprise | Validé dans le jardin · 946d479 |
 | M06 | M03, M05 | Animer deux parcelles, la cuisine et le livre | Six cultures, douze ingrédients, huit recettes, gestes et alternatives tactiles fonctionnent | Deux parcelles et livre jouables · 946d479 · gestes des sept autres plats à animer |
-| M07 | M04, M06 | Relier la leçon, Marcel et Louis au jardin et au bilan | Finir la première commande sans attente forcée, puis retrouver le souvenir après rechargement | À faire |
+| M07 | M04, M06 | Relier la leçon, Marcel et Louis au jardin et au bilan | Finir la première commande sans attente forcée, puis retrouver le souvenir après rechargement | Partiel · leçon et récompenses · 2b4cfca |
 | M08 | M07 | Finaliser cache, sons, mode silencieux et reprise sous /mimosa/ | Depuis un cache prêt, terminer en mode avion, revenir en ligne, préserver les anciennes leçons | Bruitages du jardin · 888f379 · cache et reprise à faire |
 | M09 | M08 | Observer une première séance puis le retour à J+1 et le rappel à J+7 | Consigner les observations et décider de la suite avec Miho | À faire |
 
@@ -44,7 +44,7 @@ Contrôles réussis avec Node et Chromium (320, 375, 390, 430, 768 et 1 050 px),
 
 Après le premier service, ouvrir le potager pour utiliser les six graines et les provisions. Le jardin se rouvre automatiquement après rechargement. Rejouer la commande guidée ne redonne pas le coffre. Les démos antérieures ne laissaient aucune trace, il faut donc servir Marcel une fois dans cette version. Le jeu libre garde séparément deux parcelles, douze ingrédients, les graines, les huit compteurs de recettes, une assiette en attente, les pièces et le pot turquoise. Les ressources restent locales au navigateur. Le tutoriel en cours et les questions ouvertes ne sont pas sauvegardés.
 
-Une question FR/JA chez Louis donne une graine, une provision ou cinq minutes de pousse selon le bouton choisi. Le livre propose un choix de geste en français pour chaque recette. Le service du plat déclenche un commentaire de Marcel ou rapporte cinq pièces. Le pot coûte dix pièces. La liaison aux exercices du parcours quotidien attend M04 et M07. Les sept autres préparations ont une illustration et un exercice, il reste à personnaliser leurs gestes animés.
+Une question FR/JA chez Louis donne une graine, une provision ou cinq minutes de pousse selon le bouton choisi. Le livre propose un choix de geste en français pour chaque recette. Le service du plat déclenche un commentaire de Marcel ou rapporte cinq pièces. Le pot coûte dix pièces. La liaison aux exercices du parcours quotidien est décrite en M07. Les sept autres préparations ont une illustration et un exercice, il reste à personnaliser leurs gestes animés.
 
 Tests Node des huit recettes et de l’horloge, puis Chromium à 320, 375 et 1 120 px. Reprise après plantation et préparation, concurrence entre deux onglets sur la vente, décoration, révision, cadeau et rejeu contrôlés. À vérifier sur téléphone réel avec Miho.
 
@@ -86,3 +86,8 @@ Les horizons de progression du [jeu](jeu.md) décrivent le temps vécu par la jo
 | 2026-12-26 | Dialogues scénarisés et semi-libres avec mémoire | Prévoir des variantes locales et une sortie guidée |
 | 2026-12-26 | Jardin et cuisine en 2D isométrique, première expérience soignée | Valider la scène et la première commande avant extension |
 | 2026-12-26 | Progression sans sanction, jeu libre et économie sans achat réel | Préserver toutes les récoltes et garantir chaque découverte |
+
+
+**M07 · Leçon et récompenses · 2b4cfca.** Après la première commande, ouvrir la leçon depuis le potager. Un premier essai enregistré donne un choix, même en cas d’erreur. Le compteur reste visible et les choix non utilisés se conservent. Au retour, choisir une graine, une provision ou cinq minutes de pousse. Le suivi commence au premier accès au potager mis à jour sur le même navigateur. Les tentatives déjà présentes servent de référence.
+
+Node et Chromium ont vérifié le passage au bilan, le rechargement, le réessai, les trois récompenses et le refus de dépenser deux fois. Test intégré à 320 px avec les scripts des deux branches sans la banque de voix. Jardin vérifié de 320 à 1 050 px. À vérifier sur Safari réel. Un historique restauré plus court suspend le décompte jusqu’au retour au niveau précédent. Sans identifiant de séance, recommencer une séance abandonnée au même indice avant tout bilan ne récompense que les essais au-delà du nombre déjà atteint. Restent la séance du marché scénarisée, le souvenir au bilan et le cache hors ligne du jardin.
