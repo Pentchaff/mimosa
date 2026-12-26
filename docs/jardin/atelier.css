@@ -48,3 +48,12 @@ main.free.gift>figure#scene{display:block!important;margin-top:12px;border-radiu
 #backGarden{border-radius:14px;background:#206247;color:white}
 #lesson iframe{flex:1;min-height:0;width:100%;border:0}
 body:has(#lesson[open]){overflow:hidden}
+#atelier .letter{background:#fffaf0;border-top:4px dashed #dfad60}
+#atelier .speech{display:flex;gap:10px;align-items:flex-start;margin:14px 0;text-align:left}
+#atelier .portrait{width:clamp(44px,15vw,64px);flex:none}
+#atelier .speech:nth-of-type(2) .portrait{animation:helloLouis 1s .2s ease-in-out;transform-origin:50% 90%}
+@keyframes helloLouis{35%{transform:rotate(-7deg)}70%{transform:rotate(4deg)}}
+#atelier .speech p{margin:2px 0}
+#atelier .keepsake{background:#e6efd7;border-radius:15px;padding:12px;text-align:center;margin-bottom:12px}
+#atelier .keepsake small{font-size:.94rem;margin-top:5px}
+#atelier summary{cursor:pointer;padding:10px 0}
