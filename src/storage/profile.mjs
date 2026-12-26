@@ -57,7 +57,7 @@ function convert(input, reverse){
     s.errors=s.errors.map(word)
     s.steps=s.steps.map(step=>{
       valid(typeof step==='string')
-      if(['intro','pairs','mix','grammar','listen','dictate','story','echo','talk'].includes(step)) return step
+      if(['recall','intro','pairs','mix','grammar','listen','dictate','story','echo','talk'].includes(step)) return step
       const match=step.match(reverse ? /^(ear|type):(.+)$/ : /^(ear|type)(\d+)$/)
       valid(match)
       return match[1]+(reverse?'':':')+key(match[2],word)

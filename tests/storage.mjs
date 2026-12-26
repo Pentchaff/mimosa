@@ -46,3 +46,8 @@ for(const delta of [{schema:2},{cards:{200:[day,0]}},{mistakes:[4]},{done:[40]},
   assert.equal(bad.getItem('miho.v0'),null)
 }
 console.log('40 leçons, 200 cartes, 120 erreurs, reprise, export, quotas et profils invalides OK')
+
+const withRecall=structuredClone(legacy)
+withRecall.session.steps.unshift('recall')
+withRecall.session.recalls=[{i:0,gap:3,due:day,help:true,shown:false}]
+assert.deepEqual(toLegacy(migrate(withRecall)),withRecall)
