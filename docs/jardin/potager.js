@@ -13,6 +13,12 @@ const potager=(()=>{
     ['Pain perdu',[6,9,8,7],'Trempe le pain dans le mélange avant de le faire dorer.','Tremper le pain','Faire dorer le pain'],
     ['Omelette au basilic',[9,0,7],'Bats les œufs avant de les verser dans la poêle.','Fouetter les œufs','Verser les œufs entiers']
   ]
+  // Chaque date de livraison correspond à un épisode, dans cet ordre immuable.
+  const menu=[5,1,7,6,0,2,3,4]
+  function order(s){
+    const dates=s.deliveries||[]
+    return dates.at(-1)===s.day?null:menu[dates.length]??null
+  }
   function day(t){
     const d=new Date(t)
     return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()
@@ -28,6 +34,10 @@ const potager=(()=>{
     for(const [arr,length] of [[s.seeds,6],[s.stock,12],[s.book,8]])require(Array.isArray(arr)&&arr.length===length&&arr.every(nat))
     require(s.plate===null||index(s.plate,8))
     require(Array.isArray(s.plots)&&s.plots.length===2&&s.plots.every(p=>p===null||index(p.crop,6)&&nat(p.ready)&&nat(p.start)))
+    if(s.deliveries!==undefined){
+      const dates=s.deliveries
+      require(Array.isArray(dates)&&dates.length<=menu.length&&dates.every((d,i)=>nat(d)&&d<=s.day&&(!i||dates[i-1]<d)))
+    }
     if(s.study)require([s.study.cursor,s.study.balance,...Object.values(s.study.partial)].every(nat))
     return s
   }
@@ -91,6 +101,10 @@ const potager=(()=>{
         if(a.reward==='grow'){
           require(index(j,2)&&s.plots[j]?.crop===i&&s.plots[j].ready>s.time)
           s.plots[j].ready=Math.max(s.time,s.plots[j].ready-300000)
+        }else if(a.reward==='help'){
+          const target=order(s)
+          require(a.type==='practice'&&target!==null&&recipes[target][1].includes(i)&&!s.stock[i]&&s.plate!==target)
+          s.stock[i]++
         }else if(i<6)s.seeds[i]++
         else s.stock[i]++
         break
@@ -99,6 +113,13 @@ const potager=(()=>{
         for(const k of recipes[i][1]){require(s.stock[k]>0);s.stock[k]--}
         s.book[i]++
         s.plate=i
+        break
+      case 'deliver':
+        require(index(i,8)&&s.plate===i&&order(s)===i)
+        s.deliveries??=[]
+        s.deliveries.push(s.day)
+        s.coins+=5
+        s.plate=null
         break
       case 'sell':case 'give':
         require(index(i,8)&&s.plate===i)
@@ -115,6 +136,6 @@ const potager=(()=>{
     s.rev++
     return validate(s)
   }
-  return {names,jp,minutes,recipes,day,apply,fresh,validate,sync}
+  return {menu,order,names,jp,minutes,recipes,day,apply,fresh,validate,sync}
 })()
 if(typeof module!=='undefined')module.exports=potager

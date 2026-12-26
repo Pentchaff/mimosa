@@ -90,11 +90,12 @@ async function reward(){
 function go(next,i=0,note=''){
   view=next;selected=i;message=note
   main.classList.add('free')
-  main.classList.toggle('gift',next==='gift')
-  show('firstMeal',next!=='gift')
-  show('giftMeal',next==='gift')
-  if(next==='gift'){
-    byId('giftMeal').setAttribute('href','#meal'+i)
+  const reaction=next==='gift'||next==='memory'
+  main.classList.toggle('gift',reaction)
+  show('firstMeal',!reaction)
+  show('giftMeal',reaction)
+  if(reaction){
+    byId('giftMeal').setAttribute('href','#meal'+(next==='memory'?potager.menu[i]:i))
     show('garden',false)
     show('table',true)
     show('reaction',true)
@@ -136,6 +137,50 @@ function bed(p,i){
 const button=(cmd,label,cls='')=>`<button type="button" class="${cls}" data-cmd="${cmd}">${label}</button>`
 const item=(i,value)=>`<span class="tag ${value?'':'missing'}">${art('food'+i)}${names[i]} × ${value}</span>`
 const canCook=i=>recipes[i][1].every(k=>state.stock[k]>0)
+// Titre, Marcel, Louis, dénouement, expression à retenir, sens en japonais.
+const episodes=[
+  ['La clé perdue','J’ai promis de rouvrir la terrasse… et j’ai perdu la clé. Une crêpe pour me donner du courage ?','Tu as regardé dans la poche de ton tablier ?','La clé est tombée quand j’ai secoué mon tablier ! Louis, tu me connais trop bien.','Donne-moi du courage !','勇気をちょうだい！'],
+  ['La table bancale','La table penche. Pose une tartine aux radis dessus, on va voir si elle glisse.','Attends, je glisse un bout de bois sous le pied… Voilà !','La tartine n’a pas bougé. Enfin, jusqu’à ce que je la mange.','Ça tient !','これでぐらつかないね！'],
+  ['Le nez de Louis','Je voudrais tester une omelette au basilic. Je parie que Louis reconnaîtra mon herbe secrète.','J’ai le nez fin, moi. Bande-moi les yeux !','Il a deviné avant même que je pose l’assiette. Il faut dire que c’est lui qui a planté le basilic.','Avoir le nez fin','鼻が利く'],
+  ['Le pain de la veille','Il reste une baguette d’hier. Si on en faisait du pain perdu pour le goûter ?','Ma grand-mère en faisait le dimanche. Je peux mettre la table ?','Louis a fermé les yeux à la première bouchée. Il paraît que ça a le goût du dimanche.','Le pain de la veille','前日のパン'],
+  ['Deux couverts de plus','Les voisins passent ce midi. Tu nous prépares des tomates au basilic ?','Je mets deux couverts de plus. Tu me passes les fourchettes ?','Les voisins sont repartis avec la recette et nous ont laissé un parasol jaune !','Mettre le couvert','食卓の準備をする'],
+  ['Un coup de vent','Le parasol s’est envolé ! Une salade composée pour remercier ceux qui nous le rapporteront ?','Je vois du jaune derrière les pommiers. J’y vais !','Louis est revenu sous le parasol, entouré de trois poussins. On a partagé la salade.','Un coup de vent','ひと吹きの強い風'],
+  ['La répétition','Il fait frais sur la terrasse. Une soupe de citrouille nous ferait du bien avant l’ouverture.','Je souffle sur ma cuillère. Cette fois, pas question de me brûler la langue !','Louis en a repris deux fois. Demain, on ouvre pour de bon !','En reprendre','おかわりする'],
+  ['À la bonne franquette','La terrasse est pleine ! Il manque juste les fraises au sucre pour le dessert.','J’ai gardé une chaise à côté de moi. Assieds-toi, Miho !','À nous trois ! J’ai accroché la clé près de la porte. Cette fois, tout le monde sait où elle est.','À la bonne franquette','気取らず、みんなで気楽に']
+]
+const rabbit='<svg class="portrait" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="44" fill="#d2e7ab"/><path d="M16 77Q45 48 74 77Q46 100 16 77" fill="#38887a"/><g fill="#fff1d6" stroke="#b98051" stroke-width="2"><ellipse cx="31" cy="29" rx="10" ry="26" transform="rotate(-13 31 29)"/><ellipse cx="59" cy="29" rx="10" ry="26" transform="rotate(13 59 29)"/><ellipse cx="45" cy="53" rx="32" ry="23"/></g><path d="M26 12l4 13M64 12l-4 13M22 59h5M63 59h5" stroke="#ffa88e" stroke-width="6" stroke-linecap="round"/><g fill="#503425"><circle cx="32" cy="51" r="3.5"/><circle cx="58" cy="51" r="3.5"/><path d="M40 56h10l-5 5z"/></g><path d="M38 62q4 5 7-1 3 6 7 1" stroke="#503425" stroke-width="2" fill="none"/></svg>'
+const chef='<svg class="portrait" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="44" fill="#ffdf93"/><use href="#faceBase"/><use href="#openEyes"/><path d="M39 65Q45 71 51 65" stroke="#563827" fill="none" stroke-width="2"/></svg>'
+function speech(who,line){
+  return '<div class="speech">'+(who==='Louis'?rabbit:chef)+'<div><b>'+who+'</b><p>'+line+'</p></div></div>'
+}
+function bulletin(){
+  const n=state.deliveries?.length||0,i=potager.order(state)
+  const album=n?button('album','Mes souvenirs · '+n+' / '+episodes.length,'wide minor'):''
+  if(i===null)return '<div class="paper letter"><b>'+(n===episodes.length?'La terrasse est ouverte !':'Merci pour le plat ! À demain pour la suite.')+'</b>'+album+'</div>'
+  return '<div class="paper letter"><small>La terrasse de Marcel · '+(n+1)+' / '+episodes.length+'</small><h2>'+episodes[n][0]+'</h2>'+
+    button('story',art('meal'+i)+'<span>'+recipes[i][0]+'<small>Lire la commande · +5 pièces</small></span>','wide gold')+album+'</div>'
+}
+function story(){
+  const n=state.deliveries?.length||0,i=potager.order(state)
+  if(i===null)return bulletin()
+  const [title,m,l]=episodes[n]
+  const missing=recipes[i][1].filter(k=>!state.stock[k])
+  return '<div class="paper letter"><small>La terrasse de Marcel · '+(n+1)+' / 8</small><h2>'+title+'</h2>'+speech('Marcel',m)+speech('Louis',l)+
+    (state.plate!==null?button('plate',state.plate===i?'Voir ma commande':'Servir d’abord le plat en attente','wide primary'):
+    button('recipe:'+i,art('meal'+i)+(missing.length?'Voir la recette':'En cuisine !'),'wide primary')+
+    (missing.length?'<p>Il te manque un ingrédient ? Réponds à Louis pour le recevoir.</p>'+missing.map(k=>button('help:'+k,art('food'+k)+'Demander · '+names[k],'wide gold')).join(''):''))+'</div>'
+}
+function album(){
+  return '<h2>Mes souvenirs</h2><div class="pair plates">'+(state.deliveries||[]).map((date,k)=>
+    button('memory:'+k,art('meal'+potager.menu[k])+episodes[k][0]+'<small>'+String(date).replace(/(....)(..)(..)/,'$3/$2/$1')+'</small>','tile')).reverse().join('')+'</div>'
+}
+function memory(k){
+  const [title,m,l,end,phrase,ja]=episodes[k]
+  return '<div class="paper letter"><h2>'+title+'</h2>'+speech('Marcel',end)+
+    '<div class="keepsake"><b>'+phrase+'</b><small lang="ja">'+ja+'</small></div>'+
+    '<details><summary>Relire la commande</summary>'+speech('Marcel',m)+speech('Louis',l)+'</details></div>'+
+    button('album','Mes souvenirs','wide gold')+button('garden','Retour au potager','wide primary')
+}
 function garden(){
   const s=state
   return `<div class="gardenView">
@@ -147,6 +192,7 @@ function garden(){
   <button id="provisions" data-cmd="stock" aria-label="Mes ingrédients"></button>
   </div><div class="pair">${s.plots.map((p,i)=>button('bed:'+i,(p?names[p.crop]:'Parcelle '+(i+1))+'<small id="clock'+i+'">'+(p?countdown(p):'Choisir une graine')+'</small>','tile')).join('')}</div>
   <div class="pair">${button('lesson',readProfile()?.session?'Reprendre la leçon':'Leçon du jour','primary')}${button('rewards',balance(),'gold')}</div>
+  ${bulletin()}
   <div class="paper"><b>Louis · Le maraîcher</b><p>${!s.plots.some(Boolean)?'Plante un radis. Une question de français suffit pour le récolter tout de suite !':'Les plantes continuent de pousser quand tu quittes le jardin. Touche une parcelle pour gagner du temps.'}</p></div>
   ${s.plate===null&&canCook(5)?button('recipe:5','Préparer une crêpe maintenant','wide primary'):''}
   ${!s.pot?button('pot','Pot turquoise · 10 pièces','wide'):''}
@@ -180,13 +226,14 @@ function stock(){
 function plateView(){
   const i=state.plate
   return `<div class="paper"><h2>${recipes[i][0]}</h2>${art('meal'+i,'heroArt finish')}<p>La recette est dans ton livre. Que fais-tu du plat ?</p>
+   ${potager.order(state)===i?button('deliver','Livrer la commande · +5 pièces','wide gold'):''}
    ${button('sell','Vendre · +5 pièces','wide primary')}${button('give','Offrir à Marcel','wide gold')}</div>`
 }
 function challenge(){
   const {i,reward}=quiz
   const options=[i,(i+1+state.practice%4)%12,(i+6+state.practice%5)%12]
   for(let n=0;n<(i+state.practice)%3;n++)options.push(options.shift())
-  return `<div class="paper"><b>Louis · ${reward==='grow'?'Gagner 5 minutes':i<6?'Gagner une graine':'Remplir le panier'}</b>
+  return `<div class="paper"><b>Louis · ${reward==='grow'?'Gagner 5 minutes':reward==='help'?'Pour la commande':i<6?'Gagner une graine':'Remplir le panier'}</b>
   <p>Comment dit-on ce mot en français ?</p><p class="quiz" lang="ja">${jp[i]}</p>
   ${options.map(k=>button('answer:'+k,names[k],'wide gold')).join('')}</div>`
 }
@@ -237,7 +284,7 @@ window.addEventListener('storage',e=>{if(e.key==='miho')reconcile()})
 window.addEventListener('pageshow',reconcile)
 function render(){
   const tabs=[['garden','Potager'],['book','Recettes'],['stock','Panier']]
-  const screen={garden,rewards,book,stock,plot,recipe,plate:plateView,quiz:challenge,
+  const screen={garden,album,story,memory,rewards,book,stock,plot,recipe,plate:plateView,quiz:challenge,
     gift:()=>'<div class="paper"><b>Marcel · Le chef</b><p>'+[
       'Les tomates et le basilic vont si bien ensemble !','Le croquant des radis sur le pain beurré, quel délice !','Les légumes sont bien frais, merci !','Cette soupe est toute douce. Elle me réchauffe !','Juste ce qu’il faut de sucre, bravo !','Une crêpe dorée des deux côtés, comme je les aime !','Le pain est moelleux au milieu et croustillant sur les bords !','Le basilic parfume très bien cette omelette !'
     ][selected]+'</p></div>'+button('garden','Retour au potager','wide primary')}[view]
@@ -251,13 +298,15 @@ function render(){
 }
 function dispatch(cmd){
   const [type,id]=cmd.split(':'),i=Number(id)
+  if(type==='deliver')return commit({type,i:state.plate},'memory','Commande livrée · +5 pièces',5,state.deliveries?.length||0)
+  if(type==='memory')sound(5)
   if(type==='lesson')return study()
   if(type==='claim'||type==='water'){
     const grow=type==='water',crop=grow?state.plots[i].crop:i
     return commit({type:'redeem',reward:grow?'grow':'item',i:crop,j:i},grow?'garden':'rewards',
       names[crop]+(grow?' · Pousse accélérée !':i<6?' · Une graine gagnée !':' · Une provision gagnée !'),5)
   }
-  if(['rewards','garden','book','stock','plate','recipe'].includes(type)){sound(0);go(type,i);return}
+  if(['memory','story','album','rewards','garden','book','stock','plate','recipe'].includes(type)){if(type!=='memory')sound(0);go(type,i);return}
   if(type==='bed'){sound(0);go('plot',i);return}
   if(type==='replay'){
     main.classList.remove('free','gift')
@@ -270,7 +319,7 @@ function dispatch(cmd){
   }
   if(type==='sow')return commit({type,i:selected,j:i},'garden',names[i]+' · La graine est en terre !',1)
   if(type==='pick')return commit({type,i},'garden',names[state.plots[i].crop]+' × 2 dans le panier !',1)
-  if(['seed','grow','refill'].includes(type)){
+  if(['seed','grow','refill','help'].includes(type)){
     quiz={i:type==='grow'?state.plots[i].crop:i,reward:type,j:i,origin:view,from:selected}
     go('quiz')
     return

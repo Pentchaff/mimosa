@@ -65,3 +65,28 @@ assert.equal(garden.stock[6],2)
 assert.throws(()=>game.apply(garden,{type:'redeem',i:3,rev:garden.rev},time))
 assert.equal(game.sync(garden,{history,session}).study.balance,2)
 console.log('Récompenses, historique et reprise OK')
+
+let terrace=game.fresh(time)
+const serve=(type,i,opts={})=>terrace=game.apply(terrace,{type,i,rev:terrace.rev,...opts},time)
+assert.throws(()=>serve('deliver',5))
+assert.throws(()=>serve('practice',0,{answer:0,reward:'help'}))
+for(const dish of game.menu){
+  time+=3*86400000
+  serve('tick')
+  assert.equal(game.order(terrace),dish)
+  for(const i of game.recipes[dish][1]){
+    if(!terrace.stock[i])serve('practice',i,{answer:i,reward:'help'})
+    assert.throws(()=>serve('practice',i,{answer:i,reward:'help'}))
+  }
+  serve('cook',dish,{answer:game.recipes[dish][3]})
+  assert.throws(()=>serve('deliver',(dish+1)%8))
+  serve('deliver',dish)
+  assert.throws(()=>serve('deliver',dish))
+  assert.equal(game.order(terrace),null)
+  terrace=JSON.parse(JSON.stringify(terrace))
+}
+assert.equal(terrace.coins,40)
+time+=86400000
+serve('tick')
+assert.equal(game.order(terrace),null)
+console.log('8 épisodes, absences, dépannage et service unique OK')
