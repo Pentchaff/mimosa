@@ -12,8 +12,26 @@
 .abilities summary{cursor:pointer;min-height:44px}
 .abilities small{font-size:.9rem;line-height:1.45}
 .abilities details p{padding-left:12px;border-left:3px solid #ffda73}
+
+nav .garden{color:#176447;background:#e2f2d7}
+nav button{white-space:nowrap}
+@media(min-width:761px) and (max-width:1130px){
+ nav{gap:3px}nav button{padding:10px 6px;font-size:14px;gap:4px}
+ .stats{gap:6px;font-size:14px}header>div{width:97%;gap:4px}
+}
+@media(min-width:761px) and (max-width:920px){nav button{flex-direction:column;font-size:12px}}
+@media(max-width:760px){
+ nav{gap:0}nav button{padding:6px 0;min-width:0;font-size:clamp(10.5px,3.25vw,12px)}
+ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+#gardenVisit{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#faf6e9;color:#204d3f}
+#gardenVisit[open]{display:flex;flex-direction:column}
+body:has(#gardenVisit[open]){overflow:hidden}
+#gardenVisit>div{padding:calc(5px + env(safe-area-inset-top)) 12px 5px;border-bottom:1px solid #e5d8b7;background:#fffdf7}
+#gardenVisit button{min-height:44px;color:#126353}
+#gardenFrame{width:100%;min-height:0;flex:1;border:none}
 </style>
-<header><div><button class="brand" onclick="home()"><svg width="38" height="43" viewBox="0 0 44 46"><path d="M19 40Q-2 35 3 20Q19 21 19 40M20 40Q23 22 42 25Q40 40 20 40" fill="#49a57a"/><path d="M20 41L21 15" stroke="#146553" stroke-width="3"/><g fill="#ffbd28"><circle cx="12" cy="12" r="8"/><circle cx="25" cy="8" r="8"/><circle cx="29" cy="19" r="8"/><circle cx="15" cy="21" r="8"/></g><circle cx="21" cy="15" r="5" fill="#fff9d9"/></svg>Mimosa</button><nav></nav><div class="stats"></div></div></header><main></main><div id="msg" role="status"></div>
+<header><div><button class="brand" onclick="home()"><svg width="38" height="43" viewBox="0 0 44 46"><path d="M19 40Q-2 35 3 20Q19 21 19 40M20 40Q23 22 42 25Q40 40 20 40" fill="#49a57a"/><path d="M20 41L21 15" stroke="#146553" stroke-width="3"/><g fill="#ffbd28"><circle cx="12" cy="12" r="8"/><circle cx="25" cy="8" r="8"/><circle cx="29" cy="19" r="8"/><circle cx="15" cy="21" r="8"/></g><circle cx="21" cy="15" r="5" fill="#fff9d9"/></svg>Mimosa</button><nav></nav><div class="stats"></div></div></header><main></main><dialog id="gardenVisit" aria-label="Jardin de Mimosa"><div><button autofocus onclick="closeGarden()">← <span id="gardenReturn">Retour</span></button></div></dialog><div id="msg" role="status"></div>
 <template id="scene"><svg class="art" viewBox="0 0 555 310" xmlns="http://www.w3.org/2000/svg">
 <circle cx="351" cy="157" r="141" fill="#fff4bf"/><path fill="#fffbee" d="M32 105q5-17 25-15q9-35 41-18q12 5 15 18q30-4 35 15M414 74q0-12 19-12q8-34 38-21q14 6 16 21q24-3 27 12"/>
 <g fill="#e2a052"><path d="M89 253Q146 181 158 31h5q9 146 71 222h-31Q163 179 120 253zm58-90h28l-15-55z" fill-rule="evenodd"/><rect x="128" y="153" width="65" height="9" rx="3"/><rect x="107" y="202" width="107" height="11" rx="3"/></g>
@@ -87,7 +105,37 @@ function streak(){let n=S.days[day()]?0:1,k=0;while(S.days[date(-n++)]&&k<5000)k
 function gain(x){S.days[day()]=(S.days[day()]||0)+x;save()}
 const paths=['M3 11L12 3L21 11V21H15V14H9V21H3Z','M6 4H16Q23 4 20 10Q19 12 16 12H8Q3 12 3 16Q3 20 8 20H19M5 2V6M19 18V22','M20 10A8 8 0 1 0 19 17M20 4V10H14','M4 20V12M12 20V4M20 20V8','M4 9V15H8L14 20V4L8 9ZM17 9Q20 12 17 15M20 5Q26 12 20 19']
 const ico=i=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="'+paths[i]+'"/></svg>'
-function show(html,t=-1){silence();if(!html.includes('id="clock"')&&daily){save();daily=null}$('nav').innerHTML=['Accueil','Parcours','Révisions','Mon bilan'].map((a,i)=>`<button class="${t==i?'active':''}" onclick="${['home','plan','review','stats'][i]}()">${ico(i)}${a}</button>`).join('');$('.stats').innerHTML=`<span title="Jours de suite">🔥 ${streak()}</span><span title="Points gagnés">⭐ ${Object.values(S.days).reduce((a,b)=>a+b,0)} XP</span><button aria-label="Réglages et hors ligne" onclick="settings()" style="font-size:24px">⚙︎</button>`;main.innerHTML='<div class="pop">'+html+'</div>';window.scrollTo(0,0)}
+function closeGarden(lesson=false){
+ const visit=$('#gardenVisit')
+ if(!visit.open)return
+ visit.close()
+ if(lesson&&!daily)start(S.session?.i??next().i)
+}
+function openGarden(){
+ if(location.protocol==='file:')return toast('Le jardin est disponible dans Mimosa sur le Web et après sa mise en cache.')
+ // Depuis la leçon ouverte par le potager autonome, revenir au potager existant.
+ if(window.frameElement?.id==='gardenLesson'){parent.document.getElementById('backGarden').click();return}
+ const visit=$('#gardenVisit')
+ if(visit.open)return
+ silence()
+ if(daily)save()
+ $('#gardenReturn').textContent=daily?'Reprendre la leçon':'Retour à Mimosa'
+ let frame=$('#gardenFrame')
+ if(!frame){
+   frame=document.createElement('iframe')
+   frame.id='gardenFrame'
+   frame.title='Le jardin de Mimosa'
+   frame.src='./docs/jardin/index.html'
+   visit.append(frame)
+ }
+ visit.onclose=()=>{
+   lastAction=Date.now()
+   frame.contentWindow.stopSounds?.()
+ }
+ visit.showModal()
+ frame.contentWindow.refreshGarden?.()
+}
+function show(html,t=-1){silence();if(!html.includes('id="clock"')&&daily){save();daily=null}$('nav').innerHTML=['Accueil','Parcours','Révisions','Mon bilan'].map((a,i)=>`<button class="${t==i?'active':''}" onclick="${['home','plan','review','stats'][i]}()">${ico(i)}${a}</button>`).join('')+'<button class="garden" onclick="openGarden()"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="#93ce72" d="M12 13Q3 14 3 5Q12 5 12 13ZM12 10Q13 2 21 3Q21 11 12 10Z"/><path d="M12 10V19M4 21Q12 16 20 21"/></svg>Jardin</button>';$('.stats').innerHTML=`<span title="Jours de suite">🔥 ${streak()}</span><span title="Points gagnés">⭐ ${Object.values(S.days).reduce((a,b)=>a+b,0)} XP</span><button aria-label="Réglages et hors ligne" onclick="settings()" style="font-size:24px">⚙︎</button>`;main.innerHTML='<div class="pop">'+html+'</div>';window.scrollTo(0,0)}
 const due=()=>W.filter(w=>S.cards[w[2]]?.[0]<=day()),next=()=>D.find(d=>!S.done.includes(d.i))||D[0],bar=n=>`<div class="track"><i style="width:${n}%"></i></div>`
 function line(d){return `<button class="line" onclick="start(${d.i})"><b>${S.done.includes(d.i)?'✓':String(d.i+1).padStart(2,'0')}</b><span>${d.title}<small>${d.q}</small></span><span class="link">${level(Math.floor(d.i/5))}</span></button>`.replace('>'+level(Math.floor(d.i/5))+'</span></button>','>'+level(Math.floor(d.i/5))+'</span></button>')}
 const art=i=>`<svg viewBox="0 0 78 78"><rect width="78" height="78" rx="23" fill="${['#eee5ff','#ffe8d7','#d9f4ec'][i]}"/><g stroke-width="3" stroke-linejoin="round" stroke="${['#7346b7','#bd5c35','#147765'][i]}">${['<rect x="11" y="15" width="35" height="43" rx="7" transform="rotate(-11 28 36)" fill="white"/><rect x="33" y="23" width="34" height="43" rx="7" transform="rotate(9 50 44)" fill="#b694fa"/><text x="17" y="44" font-size="21" stroke="none" fill="#7346b7">A</text><text x="39" y="52" font-size="21" stroke="none" fill="#382463">あ</text>','<path d="M14 46V37A25 25 0 0 1 64 37V46" fill="none" stroke-width="6"/><rect x="10" y="36" width="17" height="25" rx="7" fill="#ff976c"/><rect x="51" y="36" width="17" height="25" rx="7" fill="#ff976c"/><path d="M33 36V48M39 30V54M45 36V48" stroke-linecap="round"/>','<path d="M26 34Q26 21 39 21H60Q69 21 69 34V45Q69 54 60 54V65L47 54H38Q26 54 26 44Z" fill="#63c7aa"/><path d="M10 25Q10 14 22 14H42Q54 14 54 25V37Q54 47 43 47H31L18 57V47Q10 47 10 37Z" fill="white"/><path d="M22 31H23M32 31H33M42 31H43" stroke-width="5" stroke-linecap="round"/>'][i]}</g></svg>`
@@ -148,7 +196,7 @@ const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 let daily=null,lastAction=Date.now()
 for(let ev of ['pointerdown','keydown','scroll','visibilitychange'])document.addEventListener(ev,()=>lastAction=Date.now(),true)
 setInterval(()=>{
- if(!daily||!$('#clock')||document.hidden||Date.now()-lastAction>90000)return
+ if(!daily||!$('#clock')||$('#gardenVisit')?.open||document.hidden||Date.now()-lastAction>90000)return
  daily.seconds++;$('#clock').textContent=fmt(daily.seconds)
  if($('#remaining'))$('#remaining').textContent=fmt(Math.max(0,600-daily.seconds));if(daily.seconds%10==0)save()
 },1000)
@@ -491,7 +539,7 @@ function coach(){
 }
 setInterval(()=>{
  const button=$('#oral')
- if(!button?.dataset.on||document.hidden)return
+ if(!button?.dataset.on||$('#gardenVisit')?.open||document.hidden)return
  const t=--button.dataset.time
  lastAction=Date.now()
  button.textContent='Pause · '+fmt(t)
@@ -691,5 +739,5 @@ function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(n
 async function restore(f){try{let x=JSON.parse(await f.text());if(!Array.isArray(x.done)||!x.done.every(i=>Number.isInteger(i)&&D[i])||!Array.isArray(x.mistakes)||!x.mistakes.every(i=>Number.isInteger(i)&&D[Math.floor(i/10)]&&[1,2,3].includes(i%10))||!x.notes||!x.cards||!x.days||!Object.values(x.days).every(Number.isSafeInteger)||!Object.values(x.cards).every(a=>Array.isArray(a)&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<=5))throw 0;if(confirm('Remplacer ta progression actuelle ?')){delete x.session;x.history=Array.isArray(x.history)?x.history.filter(y=>Number.isInteger(y?.i)&&D[y.i]&&typeof y.day==='string'&&[y.seconds,y.right,y.total].every(Number.isSafeInteger)):[];S=x;daily=null;save();home()}}catch{toast('Fichier de sauvegarde invalide')}}
 home()
 function statusText(s){offline=s;if($('#state'))$('#state').textContent=s}
-if(location.protocol!='file:'){statusText('Cache non confirmé · utilise le fichier autonome');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(await (await caches.open('mimosa-pages-v3')).match('./index.html'))statusText('Disponible hors ligne ✓')}).catch(()=>{})}
+if(location.protocol!='file:'){statusText('Cache non confirmé · utilise le fichier autonome');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(await (await caches.open('mimosa-pages-v4')).match('./index.html'))statusText('Disponible hors ligne ✓')}).catch(()=>{})}
 </script></html>

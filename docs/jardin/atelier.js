@@ -290,8 +290,10 @@ function rewards(){
       button('claim:'+(k*6+i),art('food'+(k*6+i))+name,'tile')).join('')+'</div>').join(''))
 }
 function study(){
+  if(window.frameElement?.id==='gardenFrame'){parent.closeGarden(true);return}
   if(!state.study||!readProfile())return go('garden',0,'Progression inaccessible. Vérifie le stockage du navigateur.')
   const frame=document.createElement('iframe')
+  frame.id='gardenLesson'
   frame.title='Leçon du jour'
   frame.src='../../index.html'
   frame.onload=()=>frame.contentDocument?.querySelector('.hero .btn')?.click()
@@ -323,6 +325,7 @@ async function reconcile(){
 }
 window.addEventListener('storage',e=>{if(e.key==='miho')reconcile()})
 window.addEventListener('pageshow',reconcile)
+window.refreshGarden=reconcile
 function render(){
   const tabs=[['garden','Potager'],['book','Recettes'],['stock','Panier']]
   const screen={garden,album,story,memory,rewards,book,stock,plot,recipe,plate:plateView,quiz:challenge,
