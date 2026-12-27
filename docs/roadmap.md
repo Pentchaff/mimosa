@@ -1,6 +1,6 @@
 # Mimosa · Roadmap de développement
 
-26 décembre 2026 · [Jeu et économie](jeu.md) · [Pédagogie](pedagogie.md) · [Architecture et ressources](architecture.md) · [Guide des agents](../AGENTS.md)
+27 décembre 2026 · [Jeu et économie](jeu.md) · [Pédagogie](pedagogie.md) · [Architecture et ressources](architecture.md) · [Guide des agents](../AGENTS.md) · [Choix de navigation du jardin](choix-navigation-jardin.md)
 
 **Décision produit.** Construire d’abord une séance de dix minutes où Miho comprend une commande, cultive un ingrédient et cuisine un plat. Vérifier ensuite qu’elle sait réemployer le français appris et qu’elle revient volontiers. Ce sont les deux critères de réussite.
 
@@ -148,3 +148,9 @@ Miho peut parler ou écrire avant de voir un exemple, puis signaler un réemploi
 Tests Node et Chromium sur profils fictifs · 80 situations, année bissextile, reports, absences, reprise, migration, bilan oral et écrit à 320 px, régressions de séance et de potager. Les sons intégrés sont inchangés. Safari sur iPhone reste à vérifier.
 
 Étape 4 · tester quatre séances de découverte puis une aventure de synthèse le vendredi sur trois profils de difficulté.
+
+### M07 et M08 · Navigation du jardin · 27 décembre 2026
+
+Onglet Jardin, retour à la saisie, pause des chronos et cache v4 livrés dans f1555aa sur main et a4bde31 sur gh-pages. [Choix et alternatives](choix-navigation-jardin.md).
+
+Contrôles Node et Chromium réussis. Le test de navigation vérifie les largeurs de 320 à 1 280 px et les deux sens du parcours hors ligne à 320 px. Le serveur de test simule les icônes et le manifeste lorsqu’ils sont absents du clone. Le test d’intégration a réussi seul après un dépassement de délai en parallèle. Safari sur iPhone et le mode avion sur appareil réel restent à vérifier.

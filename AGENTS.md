@@ -36,7 +36,7 @@ Application statique de français pour japonophones, utilisable sur téléphone 
 - Pour une leçon, suivre le format de `raw` avec huit champs séparés par `|` — titre, cinq paires FR=JA séparées par des virgules, phrase avec [réponse], distracteurs séparés par /, traduction JA, explication JA, reformulation et question orale. Vérifier `D`, `W`, l’histoire au même indice dans `stories` et les clés audio, accents et apostrophes compris.
 - Le parcours actuel compte 8 chapitres, 40 leçons et 200 entrées. Avant de l’étendre, vérifier les tailles de groupes dans `plan`, les niveaux, les libellés et le modulo 40 dans `finishDay`.
 - La progression `S` est enregistrée par `save` dans `localStorage.miho`. Les identifiants dépendent de la position (mot = i × 5 + k, erreur = i × 10 + stage). Tout réordonnancement nécessite une migration des références existantes. Prévoir des valeurs par défaut pour les anciennes sauvegardes. Vérifier `backup` et `restore` qui, à l’import, écarte la session en cours. Ne pas publier de sauvegarde personnelle.
-- Pour une nouvelle ressource hors ligne, ajouter un chemin relatif dans `files` de `sw.js`. Si la clé de cache change, synchroniser les deux occurrences dans `sw.js` et `index.html` (actuellement `mimosa-pages-v3`). Préserver les chemins relatifs sous `/mimosa/`.
+- Pour une nouvelle ressource hors ligne, ajouter un chemin relatif dans `files` de `sw.js`. Si la clé de cache change, synchroniser les deux occurrences dans `sw.js` et `index.html` (actuellement `mimosa-pages-v4`). Préserver les chemins relatifs sous `/mimosa/`.
 
 ## Corriger et vérifier
 
@@ -72,3 +72,7 @@ Dans index.html, observe enregistre les essais dans session.observations puis fi
 ## Rappels en contexte P1
 
 Dans index.html, contexts et prompts suivent strictement l’ordre de D. planRecall utilise la première date de séance terminée par leçon et les rappels consignés dans history. begin place au plus deux étapes recall en tête de séance. Ne jamais réordonner une séance déjà commencée. recallScene ne montre l’exemple qu’après réponse. gradeRecall rattache sayAgain ou writeAgain à la leçon d’origine, hors score. Le texte libre reste uniquement à l’écran. Tester le calendrier avec node tests/progression.mjs, la migration avec node tests/storage.mjs et le parcours tactile avec python3 tests/rappels.py.
+
+## Navigation du jardin
+
+Voir [les choix et alternatives](docs/choix-navigation-jardin.md). Dans index.html, openGarden affiche gardenVisit et conserve gardenFrame pour préserver la saisie. Dans docs/jardin/atelier.js, study appelle closeGarden(true) dans ce cadre. Depuis la page autonome, gardenLesson revient au potager par backGarden. Garder les chemins et les paramètres de version des ressources du jardin synchronisés avec sw.js. Lancer python3 tests/navigation.py puis python3 tests/integration.py avec Chromium. Contrôler les deux entrées publiques.
