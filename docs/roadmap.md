@@ -156,3 +156,7 @@ Tests Node et Chromium sur profils fictifs · 80 situations, année bissextile, 
 Onglet Jardin, retour à la saisie, pause des chronos et cache v4 livrés dans f1555aa sur main et a4bde31 sur gh-pages. [Choix et alternatives](choix-navigation-jardin.md).
 
 Contrôles Node et Chromium réussis. Le test de navigation vérifie les largeurs de 320 à 1 280 px et les deux sens du parcours hors ligne à 320 px. Le serveur de test simule les icônes et le manifeste lorsqu’ils sont absents du clone. Le test d’intégration a réussi seul après un dépassement de délai en parallèle. Safari sur iPhone et le mode avion sur appareil réel restent à vérifier.
+
+### M07 · Navigation du jardin · #19
+
+Les deux entrées demandent explicitement la leçon du jour ou sa reprise. Le formulaire reste en mémoire pendant la visite, jusqu’au rechargement. Contrôles sur profil fictif avec `tests/navigation.py` (hors ligne, accueil réordonné) et `tests/integration.py` (récompenses et bilan).

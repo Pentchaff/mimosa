@@ -124,7 +124,7 @@ function openProfile(){
   Object.assign(S,JSON.parse(savedProfile||'{}'))
   const held=new Promise(resolve=>releaseProfile=resolve)
   home()
-  if(window.frameElement?.id==='gardenLesson'&&document.readyState==='complete')$('.hero .btn')?.click()
+  if(window.frameElement?.dataset.request==='daily')requestGardenLesson()
   return held
  }).catch(unavailable)
 }
@@ -150,11 +150,24 @@ function streak(){let n=S.days[day()]?0:1,k=0;while(S.days[date(-n++)]&&k<5000)k
 function gain(x){S.days[day()]=(S.days[day()]||0)+x;save()}
 const paths=['M3 11L12 3L21 11V21H15V14H9V21H3Z','M6 4H16Q23 4 20 10Q19 12 16 12H8Q3 12 3 16Q3 20 8 20H19M5 2V6M19 18V22','M20 10A8 8 0 1 0 19 17M20 4V10H14','M4 20V12M12 20V4M20 20V8','M4 9V15H8L14 20V4L8 9ZM17 9Q20 12 17 15M20 5Q26 12 20 19']
 const ico=i=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="'+paths[i]+'"/></svg>'
+function requestGardenLesson(){
+ if(!ensureProfileCurrent())return
+ lastAction=Date.now()
+ if(!daily)start(S.session?.i??next().i)
+}
+function pauseGardenLesson(){
+ silence()
+ return Boolean(daily)
+}
+function gardenPaused(){
+ return $('#gardenVisit')?.open||document.hidden||
+   (window.frameElement?.id==='gardenLesson'&&!parent.document.getElementById('lesson').open)
+}
 function closeGarden(lesson=false){
  const visit=$('#gardenVisit')
  if(!visit.open)return
  visit.close()
- if(lesson&&!daily)start(S.session?.i??next().i)
+ if(lesson)requestGardenLesson()
 }
 function openGarden(){
  if(location.protocol==='file:')return toast('Le jardin est disponible dans Mimosa sur le Web et après sa mise en cache.')
@@ -241,7 +254,7 @@ const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 let daily=null,lastAction=Date.now()
 for(let ev of ['pointerdown','keydown','scroll','visibilitychange'])document.addEventListener(ev,()=>lastAction=Date.now(),true)
 setInterval(()=>{
- if(!daily||!ensureProfileCurrent()||!$('#clock')||$('#gardenVisit')?.open||document.hidden||Date.now()-lastAction>90000)return
+ if(!daily||!ensureProfileCurrent()||!$('#clock')||gardenPaused()||Date.now()-lastAction>90000)return
  daily.seconds++;$('#clock').textContent=fmt(daily.seconds)
  if($('#remaining'))$('#remaining').textContent=fmt(Math.max(0,600-daily.seconds));if(daily.seconds%10==0)save()
 },1000)
@@ -586,7 +599,7 @@ function coach(){
 }
 setInterval(()=>{
  const button=$('#oral')
- if(!button?.dataset.on||$('#gardenVisit')?.open||document.hidden)return
+ if(!button?.dataset.on||gardenPaused())return
  const t=--button.dataset.time
  lastAction=Date.now()
  button.textContent='Pause · '+fmt(t)
@@ -798,5 +811,5 @@ async function restore(f){
   if(!Array.isArray(x.done)||!x.done.every(i=>Number.isInteger(i)&&D[i])||!Array.isArray(x.mistakes)||!x.mistakes.every(i=>Number.isInteger(i)&&D[Math.floor(i/10)]&&[1,2,3].includes(i%10))||!x.notes||!x.cards||!x.days||!Object.values(x.days).every(Number.isSafeInteger)||!Object.values(x.cards).every(a=>Array.isArray(a)&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<=5))throw 0;if(confirm('Remplacer ta progression actuelle ?')&&canReplace()){delete x.session;x.history=Array.isArray(x.history)?x.history.filter(y=>Number.isInteger(y?.i)&&D[y.i]&&typeof y.day==='string'&&[y.seconds,y.right,y.total].every(Number.isSafeInteger)):[];S=x;daily=null;save();home()}}catch{toast('Fichier de sauvegarde invalide')}}
 openProfile()
 function statusText(s){offline=s;if($('#state'))$('#state').textContent=s}
-if(location.protocol!='file:'){statusText('Cache non confirmé · utilise le fichier autonome');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(await (await caches.open('mimosa-pages-v4')).match('./index.html'))statusText('Disponible hors ligne ✓')}).catch(()=>{})}
+if(location.protocol!='file:'){statusText('Cache non confirmé · utilise le fichier autonome');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(await (await caches.open('mimosa-pages-v5')).match('./index.html'))statusText('Disponible hors ligne ✓')}).catch(()=>{})}
 </script></html>

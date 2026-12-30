@@ -289,23 +289,34 @@ function rewards(){
     ['Une graine','Une provision'].map((title,k)=>'<h3>'+title+'</h3><div class="tiles">'+names.slice(k*6,k*6+6).map((name,i)=>
       button('claim:'+(k*6+i),art('food'+(k*6+i))+name,'tile')).join('')+'</div>').join(''))
 }
+let pausedProfile
 function study(){
   if(window.frameElement?.id==='gardenFrame'){parent.closeGarden(true);return}
   if(!state.study||!readProfile())return go('garden',0,'Progression inaccessible. Vérifie le stockage du navigateur.')
+  if(lesson.open)return
+  byId('earned').textContent=balance()
+  lesson.showModal()
+  const current=lesson.querySelector('iframe')
+  if(current&&pausedProfile===localStorage.getItem('miho')){
+    current.contentWindow.requestGardenLesson()
+    return
+  }
+  // Une autre fenêtre a pu terminer la séance pendant la visite.
+  current?.remove()
   const frame=document.createElement('iframe')
   frame.id='gardenLesson'
   frame.title='Leçon du jour'
   frame.src='../../index.html'
-  frame.onload=()=>frame.contentDocument?.querySelector('.hero .btn')?.click()
-  byId('earned').textContent=balance()
+  frame.dataset.request='daily'
   lesson.append(frame)
-  lesson.showModal()
 }
 byId('backGarden').onclick=()=>lesson.close()
 lesson.onclose=async()=>{
   const frame=lesson.querySelector('iframe')
-  if(frame.contentDocument)frame.contentWindow.silence?.()
-  frame.remove()
+  if(lesson.open)return
+  // Conserver le formulaire uniquement pendant une séance en cours.
+  if(frame?.contentWindow.pauseGardenLesson?.())pausedProfile=localStorage.getItem('miho')
+  else frame?.remove()
   try{await refresh();go(state.study?.balance?'rewards':'garden')}catch{warning()}
 }
 document.querySelector('footer a').onclick=e=>{
