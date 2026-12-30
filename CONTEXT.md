@@ -9,7 +9,7 @@ Choisir la ligne qui décrit le résultat attendu. Commencer par la référence 
 | Revoir la réaction de Marcel | **Design** · [Scène et animations](docs/jardin/index.html) (chercher `id="reaction"`) | Observer la réaction sur mobile, puis avec les animations réduites. Vérifier aussi [les sons](tests/sons.py) et le déclenchement de la scène côté [gameplay](docs/jardin/atelier.js). |
 | Vérifier une ancienne sauvegarde | **Technique** · [Compatibilité des données](AGENTS.md#ajouter-une-fonctionnalité) | Examiner [les tests de stockage](tests/storage.mjs), puis suivre [les contrôles QA](AGENTS.md#corriger-et-vérifier) sur profil fictif et [tester la reprise](tests/reprise.py). |
 | Tester les deux entrées du jardin | **QA** · [Navigation du jardin](AGENTS.md#navigation-du-jardin) | Comparer [la navigation](tests/navigation.py) aux [choix d’interface](docs/choix-navigation-jardin.md), puis vérifier [l’intégration](tests/integration.py). |
-| Retrouver le statut d’un retour | **Pilotage** · [Lots et priorités](docs/roadmap.md) | Recouper le lot avec [les décisions](docs/agents/domain.md) et [le ticket GitHub](docs/agents/issue-tracker.md). Rechercher la preuve du contrôle QA et vérifier séparément [la publication](AGENTS.md#travaux-du-premier-jalon). |
+| Retrouver le statut d’un retour | **Pilotage** · [Du retour à la décision](docs/pilotage/README.md) | Recouper le statut avec [la roadmap](docs/roadmap.md) et les preuves QA. Vérifier séparément [la publication](AGENTS.md#travaux-du-premier-jalon). |
 
 ## Du jardin à la leçon
 
