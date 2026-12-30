@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+execFileSync(process.execPath,['src/storage/embed.mjs','--check'])
 import {migrate,toLegacy,upgrade} from '../src/storage/profile.mjs'
 
 const day='2026-12-25'

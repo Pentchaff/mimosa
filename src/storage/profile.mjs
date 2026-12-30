@@ -21,16 +21,16 @@ function convert(input, reverse){
       return reverse ? n : table[n]
     }
   }
-  const lesson=reference(lessons), word=reference(words,'Carte inconnue'), mistake=reference(mistakes)
+  const lesson=reference(lessons,'Leçon inconnue'), word=reference(words,'Carte inconnue'), mistake=reference(mistakes,'Erreur de leçon inconnue')
   function key(k,ref){
     if(reverse) return ref(k)
     valid(String(Number(k))===k)
     return ref(Number(k))
   }
-  function dictionary(data,ref,check){
-    valid(object(data))
+  function dictionary(data,ref,reason,check){
+    valid(object(data),reason)
     return Object.fromEntries(Object.entries(data).map(([k,v])=>{
-      valid(check(v))
+      valid(check(v),reason)
       return [key(k,ref),v]
     }))
   }
@@ -38,10 +38,10 @@ function convert(input, reverse){
   valid(object(x.days)&&Object.entries(x.days).every(([d,xp])=>date(d)&&natural(xp)), 'Dates ou XP invalides')
   x.done=x.done.map(lesson)
   x.mistakes=x.mistakes.map(mistake)
-  x.notes=dictionary(x.notes,lesson,v=>typeof v==='string')
-  x.cards=dictionary(x.cards,word,v=>Array.isArray(v)&&v.length===2&&date(v[0])&&natural(v[1])&&v[1]<=5)
+  x.notes=dictionary(x.notes,lesson,'Notes invalides',v=>typeof v==='string')
+  x.cards=dictionary(x.cards,word,'Date ou palier de carte invalide',v=>Array.isArray(v)&&v.length===2&&date(v[0])&&natural(v[1])&&v[1]<=5)
   if(x.history!==undefined){
-    valid(Array.isArray(x.history))
+    valid(Array.isArray(x.history),'Historique invalide')
     for(const h of x.history){
       valid(object(h)&&date(h.day)&&[h.seconds,h.right,h.total].every(natural)&&h.right<=h.total, 'Date ou score invalide')
       h.i=lesson(h.i)
@@ -68,6 +68,7 @@ function convert(input, reverse){
   return x
 }
 
+const formats={sayAgain:'talk',writeAgain:'write',pairs:'read',grammar:'read',story:'read',ear:'hear',listen:'hear',type:'write',free:'write',dictation:'write',talk:'talk'}
 const boolean = value=>typeof value==='boolean'
 const verdict = value=>boolean(value)||value==='compare'
 const writingMode = value=>['free','dictation'].includes(value)
@@ -102,9 +103,7 @@ function validateDetails(row,active){
       valid(object(o)&&date(o.day)&&verdict(o.first)&&boolean(o.help))
       valid(o.last===undefined||verdict(o.last))
       flags(o,['correctedWithHelp'])
-      const formats={read:['pairs','grammar','story'],hear:['ear','listen'],
-        write:['type','free','dictation','writeAgain'],talk:['talk','sayAgain']}
-      valid(Object.hasOwn(formats,o.skill)&&formats[o.skill].includes(o.format))
+      valid(typeof o.format==='string'&&Object.hasOwn(formats,o.format)&&formats[o.format]===o.skill,'Compétence invalide')
       const word=['pairs','ear','type'].includes(o.format)
       valid(typeof o.id==='string'&&o.id.startsWith(word?'w':'l'))
       const id=Number(o.id.slice(1))

@@ -1,6 +1,7 @@
 """Import depuis les réglages, uniquement avec des données fictives."""
 import json
 import os
+from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
@@ -63,6 +64,8 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     for data, reason in [
         (dict(legacy, days=[]), 'XP'),
         ('{', 'JSON'),
+        (dict(legacy, cards={'1': ['2025-01-01', 6]}), 'palier'),
+        (dict(legacy, notes=[]), 'Notes'),
         (dict(legacy, schema=99), 'Version'),
         (dict(legacy, cards={'200': ['2025-01-01', 0]}), 'Carte inconnue'),
         (dict(legacy, history=[dict(day='2026-01-01', i=1, seconds=12, right=3, total=2)]), 'score'),
@@ -78,16 +81,22 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
 
     upload(legacy)
     page.locator('.hero .btn').first.wait_for()
+    assert run('S.sound') is True
     page.reload()
     assert len(dialogs) == 1 and run('S.days') == legacy['days']
     assert snapshot()[2] == before[2]
-    run('begin(0)')
+    run('S.sound=false;begin(0)')
     with page.expect_download() as download:
         run('backup()')
     upload(json.loads(download.value.path().read_text()))
     page.locator('.hero .btn').first.wait_for()
     page.reload()
     assert len(dialogs) == 2 and not run('S.session') and run('S.notes') == legacy['notes']
+    assert run('S.sound') is False
+    page.goto(Path('index.html').resolve().as_uri())
+    upload(legacy)
+    page.locator('.hero .btn').first.wait_for()
+    assert len(dialogs) == 3 and run('S.days') == legacy['days']
     browser.close()
     server.shutdown()
     print('Refus, XP après rechargement et restauration hors ligne OK')
