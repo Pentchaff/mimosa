@@ -21,3 +21,9 @@ Pour les [deux entrées](../qa/README.md#deux-entrées-du-jardin), garder les ca
 ## Publication
 
 `main` contient le développement. GitHub Pages sert `gh-pages`. Comparer les fichiers concernés sur les deux branches, y compris les empreintes de l’index complet avec ses voix. Pour une publication autorisée du jardin, reporter seulement les ressources concernées de `docs/jardin/` sans écraser l’accueil. Vérifier ensuite [Mimosa](https://pentchaff.github.io/mimosa/) et [le jardin autonome](https://pentchaff.github.io/mimosa/docs/jardin/) avec une interaction dans chaque sens. Sans preuve sur le site, indiquer « publication à confirmer ».
+
+## Progression entre onglets (#17)
+
+Dans index.html, openProfile réserve le verrou Web Locks `mimosa.miho` avant de charger le profil. Le jardin autonome laisse ce rôle à sa leçon intégrée. La seconde fenêtre peut reprendre en rechargeant après fermeture de la première. Sans Web Locks, l’application bloque les écritures. ensureProfileCurrent compare le JSON brut avant écriture, au retour au premier plan et pendant l’import. Conserver ces contrôles lors des évolutions de restore. Une ancienne page dépourvue du verrou peut toujours écrire. Fermer les anciennes fenêtres lors de la mise à jour.
+
+Lancer `python3 tests/onglets.py` pour vérifier la reprise, le bilan unique, les XP et la détection d’un changement externe avec un profil fictif.
