@@ -8,9 +8,9 @@ Dans [index.html](../../index.html), le chargement complète les valeurs par dé
 
 - **Identifiants.** La leçon suit son indice `i` dans `D`, le mot dans `W` vaut `5 × i + k` et l’erreur vaut `10 × i + stage`. Préserver ces positions pour les cartes, erreurs, notes, observations et étapes enregistrées. Tout déplacement exige une migration des références.
 - **Rechargement.** `resumeDay` reprend `S.session` à l’étape enregistrée via `dailyStep`. Ne pas reconstruire les étapes avec `begin`. Une saisie non validée peut disparaître au rechargement.
-- **Transfert.** `backup` exporte `S` en JSON, séance comprise. Après validation et confirmation, `restore` supprime la séance importée, filtre l’historique et remplace la progression. Le fichier ne contient ni le potager ni son réglage sonore.
+- **Transfert.** `backup` exporte `S` en JSON, séance comprise. Après validation et confirmation, `restore` supprime la séance importée, conserve l’historique validé et remplace la progression. Le fichier ne contient ni le potager ni son réglage sonore.
 
-L’[architecture proposée](../architecture.md) décrit une cible. Le [convertisseur de profils](../../src/storage/profile.mjs) reste isolé. Sa conversion réversible ne change pas les indices que lit et écrit le site. Vérifier séparément [conversion, reprise et import](../qa/README.md#ancienne-sauvegarde).
+L’[architecture proposée](../architecture.md) décrit une cible. Le [convertisseur de profils](../../src/storage/profile.mjs) expose `validateBackup` pour refuser les profils invalides avant confirmation. Après modification, lancer `node src/storage/embed.mjs` pour synchroniser les règles du fichier autonome. Pour le jardin seul, utiliser `potager.validate`. Sa conversion réversible ne change pas les indices que lit et écrit le site. Vérifier séparément [conversion, reprise et import](../qa/README.md#ancienne-sauvegarde).
 
 ## Jardin et cache
 

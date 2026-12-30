@@ -160,3 +160,7 @@ Contrôles Node et Chromium réussis. Le test de navigation vérifie les largeur
 ### M07 · Navigation du jardin · #19
 
 Les deux entrées demandent explicitement la leçon du jour ou sa reprise. Le formulaire reste en mémoire pendant la visite, jusqu’au rechargement. Contrôles sur profil fictif avec `tests/navigation.py` (hors ligne, accueil réordonné) et `tests/integration.py` (récompenses et bilan).
+
+### Sauvegarde · Validation avant import · #18
+
+Le bilan est contrôlé avant confirmation. Les anciens champs facultatifs peuvent manquer. Le contrôle du jardin reste séparé en attendant la restauration complète de #5. Vérifier avec `node tests/storage.mjs`, `node tests/potager.mjs` et `python3 tests/import.py` sur profils fictifs.

@@ -97,3 +97,12 @@ assert.equal(compared.study.balance,1)
 const closed={history:[{i:0,total:0,compared:true}]}
 assert.equal(game.sync(compared,closed).study.balance,1)
 assert.equal(game.sync(free,closed).study.balance,1)
+
+const original=game.fresh(time)
+const stock=original.stock.slice()
+stock[0]=-1
+for(const delta of [
+  {stock},{schema:2},{day:20260229},{deliveries:[20250431]},
+  {plots:[null,{crop:0,start:time,ready:time-1}]},
+  {study:{cursor:0,balance:0,partial:[]}},{study:{cursor:0,balance:0,partial:{40:1}}}
+]) assert.throws(()=>game.validate({...original,...delta}),JSON.stringify(delta))
