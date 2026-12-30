@@ -13,6 +13,6 @@ Choisir la ligne qui décrit le résultat attendu. Commencer par la référence 
 
 ## Du jardin à la leçon
 
-Partir du **gameplay** et suivre [les deux parcours](docs/qa/README.md#deux-entrées-du-jardin). Depuis la leçon, ouvrir le jardin puis revenir à la saisie intacte, sans compter le temps passé au jardin. Depuis le jardin autonome, lancer la leçon puis toucher Jardin pour retrouver le potager.
+Partir du **gameplay** et suivre [les deux parcours](AGENTS.md#navigation-du-jardin). Depuis la leçon, ouvrir le jardin puis revenir à la saisie intacte, sans compter le temps passé au jardin. Depuis le jardin autonome, lancer la leçon puis toucher Jardin pour retrouver le potager.
 
 En **QA**, suivre [les contrôles de navigation et d’intégration](docs/qa/README.md#deux-entrées-du-jardin).

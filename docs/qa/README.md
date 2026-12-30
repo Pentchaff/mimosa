@@ -2,7 +2,7 @@
 
 [Carte des tâches](../../CONTEXT.md) · [Technique](../technique/README.md)
 
-Depuis la racine, utiliser un profil fictif. Pour les fichiers `.mjs`, utiliser Node ≥ 20 (`node tests/storage.mjs`). Pour les `.py`, installer Playwright Python et Chromium (`python3 -m playwright install chromium`) ou définir `CHROMIUM` vers un exécutable compatible. Les scripts ouvrent leur propre site de test.
+Depuis la racine, utiliser un profil fictif. Pour les fichiers `.mjs`, utiliser Node ≥ 20 (`node tests/storage.mjs`). Pour les `.py`, installer Playwright Python. Ensuite, installer Chromium (`python3 -m playwright install chromium`) ou définir `CHROMIUM` vers un exécutable compatible. Les scripts ouvrent leur propre site de test.
 
 Dans la revue, indiquer révision, commande ou gestes, environnement, attendu et observation anonymisée. **Réussi** si les assertions ou observations concordent, **échec** si le comportement diverge (préciser l’étape), **non exécuté** si le scénario n’a pas démarré (préciser le prérequis manquant). En cas d’arrêt, distinguer les étapes atteintes de celles restant à vérifier. Ne joindre aucune sauvegarde ni réponse personnelle.
 
