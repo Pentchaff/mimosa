@@ -29,16 +29,28 @@ const potager=(()=>{
   const nat=n=>Number.isSafeInteger(n)&&n>=0
   const index=(i,n)=>nat(i)&&i<n
   function require(ok){if(!ok)throw Error('Action indisponible')}
+  function calendarDay(n){
+    if(!nat(n)||String(n).length!==8)return false
+    const iso=String(n).replace(/^(....)(..)(..)$/, '$1-$2-$3')
+    return Number.isFinite(Date.parse(iso))&&new Date(iso).toISOString().startsWith(iso)
+  }
   function validate(s){
+    require(s&&calendarDay(s.day)&&Number.isFinite(new Date(s.time).getTime()))
     require(s.schema===1&&[s.rev,s.time,s.day,s.coins,s.practice].every(nat)&&typeof s.pot==='boolean')
     for(const [arr,length] of [[s.seeds,6],[s.stock,12],[s.book,8]])require(Array.isArray(arr)&&arr.length===length&&arr.every(nat))
     require(s.plate===null||index(s.plate,8))
-    require(Array.isArray(s.plots)&&s.plots.length===2&&s.plots.every(p=>p===null||index(p.crop,6)&&nat(p.ready)&&nat(p.start)))
+    require(Array.isArray(s.plots)&&s.plots.length===2&&s.plots.every(p=>p===null||index(p.crop,6)&&nat(p.ready)&&nat(p.start)&&p.start<=s.time&&p.ready>=p.start&&p.ready<=p.start+minutes[p.crop]*60000))
     if(s.deliveries!==undefined){
       const dates=s.deliveries
-      require(Array.isArray(dates)&&dates.length<=menu.length&&dates.every((d,i)=>nat(d)&&d<=s.day&&(!i||dates[i-1]<d)))
+      require(Array.isArray(dates)&&dates.length<=menu.length&&dates.every((d,i)=>calendarDay(d)&&d<=s.day&&(!i||dates[i-1]<d)))
     }
-    if(s.study)require([s.study.cursor,s.study.balance,...Object.values(s.study.partial)].every(nat))
+    if(s.study!==undefined){
+      const ledger=s.study
+      require(ledger&&nat(ledger.cursor)&&nat(ledger.balance))
+      const partial=ledger.partial
+      require(partial&&typeof partial==='object'&&!Array.isArray(partial))
+      require(Object.entries(partial).every(([key,n])=>String(Number(key))===key&&index(Number(key),40)&&nat(n)))
+    }
     return s
   }
   // La séance passe de session à history au bilan. Premier relevé sans rétroactivité.
