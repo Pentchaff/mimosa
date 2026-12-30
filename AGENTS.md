@@ -4,6 +4,8 @@
 
 Dans chaque session, lire ce guide et partir du code à jour du dépôt (branche principale `main` ou branche de travail concernée). Développer, tester et versionner les modifications dans ce dépôt. Un clone Git est utilisable pour les tests et les éditions. Ne jamais repartir d’un ancien fichier `Mimosa.html`, d’une copie de la bibliothèque ou d’un extrait de chat. Ne pas créer de version parallèle hors dépôt. Si GitHub est inaccessible, signaler le blocage et conserver les changements éventuels dans le clone jusqu’à la synchronisation.
 
+Pour choisir le domaine principal et les contrôles adaptés, suivre la [carte des tâches](CONTEXT.md).
+
 ## Préparer une évolution
 
 Lire la [roadmap](docs/roadmap.md) et le lot concerné, puis consulter la [conception du jeu](docs/jeu.md), la [spécification pédagogique](docs/pedagogie.md) ou l’[architecture proposée](docs/architecture.md) selon le sujet. Distinguer les fonctionnalités prévues du code disponible. Pour un lot livré, mettre à jour son état et renseigner les contrôles et la référence du changement. Conserver les données personnelles hors du dépôt.
