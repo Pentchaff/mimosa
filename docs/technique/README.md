@@ -1,0 +1,23 @@
+# Technique
+
+[Carte des tâches](../../CONTEXT.md) · [Contrôles QA](../qa/README.md)
+
+## Ancienne sauvegarde
+
+Dans [index.html](../../index.html), le chargement complète les valeurs par défaut de `S` avec `localStorage.miho`. Prévoir les champs absents, y compris dans les anciennes séances. `save` écrit la progression sur la même origine.
+
+- **Identifiants.** La leçon suit son indice `i` dans `D`, le mot dans `W` vaut `5 × i + k` et l’erreur vaut `10 × i + stage`. Préserver ces positions pour les cartes, erreurs, notes, observations et étapes enregistrées. Tout déplacement exige une migration des références.
+- **Rechargement.** `resumeDay` reprend `S.session` à l’étape enregistrée via `dailyStep`. Ne pas reconstruire les étapes avec `begin`. Une saisie non validée peut disparaître au rechargement.
+- **Transfert.** `backup` exporte `S` en JSON, séance comprise. Après validation et confirmation, `restore` supprime la séance importée, filtre l’historique et remplace la progression. Le fichier ne contient ni le potager ni son réglage sonore.
+
+L’[architecture proposée](../architecture.md) décrit une cible. Le [convertisseur de profils](../../src/storage/profile.mjs) reste isolé. Sa conversion réversible ne change pas les indices que lit et écrit le site. Vérifier séparément [conversion, reprise et import](../qa/README.md#ancienne-sauvegarde).
+
+## Jardin et cache
+
+Le [jardin](../jardin/index.html) garde le son dans `localStorage["mimosa.jardin.son"]`. Il lit `miho` sans y écrire. [atelier.js](../jardin/atelier.js) applique les mutations dans IndexedDB, base `mimosa.potager`, magasin `jeu`, clé `garden`. Conserver les indices du catalogue et des épisodes. Dans [potager.js](../jardin/potager.js), `sync` rapproche les essais de la séance et l’historique au bilan pour éviter de récompenser deux fois le même travail.
+
+Pour les [deux entrées](../qa/README.md#deux-entrées-du-jardin), garder les cadres sur la même origine et les chemins relatifs sous `/mimosa/`. [sw.js](../../sw.js) précache `files`, puis privilégie le réseau avec repli sur le cache. Aligner chemins et paramètres de version avec le HTML du jardin. Synchroniser la clé de cache avec le contrôle en fin d’index principal à chaque changement de clé.
+
+## Publication
+
+`main` contient le développement. GitHub Pages sert `gh-pages`. Comparer les fichiers concernés sur les deux branches, y compris les empreintes de l’index complet avec ses voix. Pour une publication autorisée du jardin, reporter seulement les ressources concernées de `docs/jardin/` sans écraser l’accueil. Vérifier ensuite [Mimosa](https://pentchaff.github.io/mimosa/) et [le jardin autonome](https://pentchaff.github.io/mimosa/docs/jardin/) avec une interaction dans chaque sens. Sans preuve sur le site, indiquer « publication à confirmer ».
