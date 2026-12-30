@@ -10,7 +10,7 @@ const noop = ()=>{}
 function reload(){
   const element = {style:{}, append:noop, scrollIntoView:noop, classList:{remove:noop},innerHTML:''}
   const context = createContext({
-    localStorage, location:{protocol:'file:'}, window:{scrollTo:noop}, navigator:{},
+    localStorage, location:{protocol:'file:'}, window:{scrollTo:noop}, navigator:{locks:{request:(_name,_options,grant)=>Promise.resolve(grant({}))}},
     setInterval:noop, setTimeout:noop, clearTimeout:noop, addEventListener:noop,
     document:{querySelector:()=>element,querySelectorAll:()=>[],createElement:()=>element,body:element,addEventListener:noop},
     Audio:class {pause(){} async play(){plays.push(this.src)}}

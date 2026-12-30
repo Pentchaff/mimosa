@@ -22,6 +22,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     dialogs = []
     page.on('dialog', lambda d: dialogs.append(d.message) or d.accept())
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
+    page.locator('.hero .btn').first.wait_for()
     page.wait_for_function('!!navigator.serviceWorker.controller')
     page.add_script_tag(url='./docs/jardin/potager.js')
     run("""async () => {
@@ -61,6 +62,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
 
     page.context.set_offline(True)
     page.reload()
+    page.locator('.hero .btn').first.wait_for()
     for data, reason in [
         (dict(legacy, days=[]), 'XP'),
         ('{', 'JSON'),
@@ -77,12 +79,14 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
         xp = run('S.days[day()]')
         run('gain(3)')
         page.reload()
+        page.locator('.hero .btn').first.wait_for()
         assert run('S.days[day()]') == xp + 3 and snapshot()[2] == before[2]
 
     upload(legacy)
     page.locator('.hero .btn').first.wait_for()
     assert run('S.sound') is True
     page.reload()
+    page.locator('.hero .btn').first.wait_for()
     assert len(dialogs) == 1 and run('S.days') == legacy['days']
     assert snapshot()[2] == before[2]
     run('S.sound=false;begin(0)')
@@ -91,9 +95,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     upload(json.loads(download.value.path().read_text()))
     page.locator('.hero .btn').first.wait_for()
     page.reload()
+    page.locator('.hero .btn').first.wait_for()
     assert len(dialogs) == 2 and not run('S.session') and run('S.notes') == legacy['notes']
     assert run('S.sound') is False
     page.goto(Path('index.html').resolve().as_uri())
+    page.locator('.hero .btn').first.wait_for()
     upload(legacy)
     page.locator('.hero .btn').first.wait_for()
     assert len(dialogs) == 3 and run('S.days') == legacy['days']
