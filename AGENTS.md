@@ -88,3 +88,5 @@ Pour une commande `/nom`, lire `.agents/skills/nom/SKILL.md`. Si un skill en app
 Les sept commandes et leurs huit dépendances proviennent de [mattpocock/skills](https://github.com/mattpocock/skills/tree/558baad362af1352fb24c7998d758ba15ed8d581) sous [licence MIT](.agents/skills/LICENSE).
 
 Pour auditer l’organisation des dossiers et les chemins de contexte, utiliser [`/icm`](.agents/skills/icm/SKILL.md) (Wekoodo 1.2.0, [licence MIT](.agents/skills/icm/LICENSE)). Depuis la racine, lancer `python3 -B .agents/skills/icm/scripts/audit_routed_context.py . --strict` avec Python 3.10 ou ultérieur, puis vérifier manuellement un parcours de travail. Un audit seul reste en lecture seule.
+
+- Utiliser `/ponytail` pour privilégier la solution la plus simple qui couvre le besoin et `/ponytail-audit` pour une revue priorisée en lecture seule. Ces deux commandes proviennent de [SuperCodeAgents/ponytail-skill](https://github.com/SuperCodeAgents/ponytail-skill/tree/09c434ab73ca43761c5d8b0c5d341926c2fba710) sous [licence MIT](.agents/skills/ponytail/LICENSE).
