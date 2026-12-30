@@ -1,10 +1,10 @@
 # Mimosa · Carte des tâches
 
-Choisir la ligne qui décrit le résultat attendu. Commencer par la référence du domaine principal, puis suivre les renvois utiles au changement. Les consignes restent dans le [guide commun](AGENTS.md) pendant la création des guides spécialisés.
+Choisir la ligne qui décrit le résultat attendu. Commencer par la référence du domaine principal, puis suivre les renvois utiles au changement. Le [guide commun](AGENTS.md) reste accessible pendant la création des guides spécialisés.
 
 | Tâche | Domaine principal et point de départ | Contrôle et complément |
 | --- | --- | --- |
-| Accepter une variante de dictée | **Pédagogie** · [Correction écrite](AGENTS.md#correction-écrite-p1) | Vérifier le verdict dans [le parcours écrit](tests/ecriture.py) et le score dans [la progression](tests/progression.mjs). Si les essais changent, vérifier aussi [les récompenses](tests/potager.mjs) côté gameplay. |
+| Accepter une variante de dictée | **Pédagogie** · [Correction et progression](docs/pedagogie/CONTEXT.md) | [Vérifier le verdict, la reprise et le score](docs/pedagogie/CONTEXT.md#contrôles). Si le décompte des essais change, vérifier aussi [les récompenses du jardin](tests/potager.mjs). |
 | Vérifier une récolte après reprise | **Gameplay** · [Synchronisation du potager](AGENTS.md#travaux-du-premier-jalon) | Vérifier avec [le scénario d’intégration](tests/integration.py) que la reprise puis le bilan ne doublent pas les gains. Pour les anciens profils, consulter [les règles de stockage](AGENTS.md#ajouter-une-fonctionnalité) côté technique. |
 | Revoir la réaction de Marcel | **Design** · [Scène et animations](docs/jardin/index.html) (chercher `id="reaction"`) | Observer la réaction sur mobile, puis avec les animations réduites. Vérifier aussi [les sons](tests/sons.py) et le déclenchement de la scène côté [gameplay](docs/jardin/atelier.js). |
 | Vérifier une ancienne sauvegarde | **Technique** · [Compatibilité des données](AGENTS.md#ajouter-une-fonctionnalité) | Examiner [les tests de stockage](tests/storage.mjs), puis suivre [les contrôles QA](AGENTS.md#corriger-et-vérifier) sur profil fictif et [tester la reprise](tests/reprise.py). |
