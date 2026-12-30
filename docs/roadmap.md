@@ -57,7 +57,9 @@ Contrôles réussis avec Node et Chromium (320, 375, 390, 430, 768 et 1 050 px),
 
 **M08 · Sons du jardin · 888f379.** Cinq effets originaux créés avec Sound, recadrés et ajustés en mono à 24 kHz (100 Ko avec encodage). Chaque geste a une séquence synchronisée. Le haut-parleur mémorise un choix local distinct des animations et reprend le réglage de la leçon au premier lancement. Tests Chromium du signal des cinq étapes, de la coupure et du rechargement réussis. Écoute du montage effectuée. Reste à tester sur téléphone réel et à intégrer le jardin et sons.js au cache hors ligne.
 
-**M08 · Compatibilité audio · 747a282.** Après un retour de silence sur Safari, le jardin crée un WAV en mémoire par geste et lance le lecteur natif directement au toucher. Le bouton « Tester le son » active les effets et joue le carillon immédiatement. Web Audio prend le relais sur rejet de lecture. Contrôles Chromium réussis pour les cinq WAV, la coupure, la préférence, le repli et le message en cas de double refus. L’écoute réelle sur Safari iOS reste à confirmer.
+### M08 · Compatibilité audio
+
+**747a282** · Après un retour de silence sur Safari, le jardin crée un WAV en mémoire par geste et lance le lecteur natif directement au toucher. Le bouton « Tester le son » active les effets et joue le carillon immédiatement. Web Audio prend le relais sur rejet de lecture. Contrôles Chromium réussis pour les cinq WAV, la coupure, la préférence, le repli et le message en cas de double refus. L’écoute réelle sur Safari iOS reste à confirmer.
 
 ### M05 et M06 · Potager personnel · 946d479
 
