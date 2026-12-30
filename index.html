@@ -937,8 +937,44 @@ function retry(k){writingMode='free';d=D[Math.floor(k/10)];stage=k%10;mode=3;run
 function lex(q){$('#lex').innerHTML=W.filter(w=>w.slice(0,2).some(a=>norm(a).includes(norm(q)))).map(([a,b,k])=>`<div class="between" style="padding:14px 0;border-bottom:1px solid #ddd"><button onclick="speak(.88,W[${k}][0])">${ico(4)} ${a}</button><button onclick="start(${Math.floor(k/5)})">${b}</button></div>`).join('')||'Aucun résultat'}
 function stats(){show(`<h1>Mon bilan</h1>${skillsPanel(recent(),true)}${recallPanel()}${historyPanel()}<div class="box"><h3>${S.done.length} / 40 leçons</h3>${bar(S.done.length*2.5)}<p>${Object.keys(S.cards).length} mots vus · ${Object.values(S.cards).filter(x=>x[1]>=3).length} revus au moins deux fois à échéance</p><b>${Object.keys(S.days).length} jours actifs</b><div class="wrap">${Array.from({length:7},(_,i)=>'<div class="badge" style="background:'+(S.days[date(i-6)]?'#c8f3d7':'#efefea')+'">'+date(i-6).slice(5).split('-').reverse().join('/')+'<br>'+ (S.days[date(i-6)]||0)+' XP</div>').join('')}</div><button class="pill" onclick="settings()">Sauvegarde et réglages</button></div><h2 class="section">Mon carnet</h2>${D.filter(a=>S.notes[a.i]).map(a=>`<details><summary>${a.title}</summary><p style="white-space:pre-wrap">${esc(S.notes[a.i])}</p><button class="link" onclick="start(${a.i},2)">Reprendre</button></details>`).join('')||'Tes réponses libres seront conservées ici.'}`,3)}
 let offline=location.protocol=='file:'?'Fichier autonome':'Vérification en cours…'
-function settings(){show(`<div class="study"><h1>Réglages</h1><div class="box"><h3>Hors ligne · オフライン</h3><b id="state">${offline}</b><p>Sur iPhone, ouvre le site dans Safari, puis Partager et Sur l’écran d’accueil. Ouvre ensuite l’application en ligne et vérifie ici la disponibilité hors ligne avant de passer en mode avion.</p><p>Voix française intégrée · Kokoro, Siwis. Monte le volume multimédia et vérifie la sortie Bluetooth. 音声はオフラインでも使えます。</p><button class="pill" onclick="speak(.9,'Bonjour Miho !')">Tester la voix française</button><p id="soundcheck" role="status"></p><div class="wrap"><button class="pill" onclick="speak(.75,'Bonjour Miho !')">Test lent</button><button class="pill" onclick="tone(true,true)">Test réussite</button><button class="pill" onclick="tone(false,true)">Test erreur</button><button class="pill" onclick="S.readPairs=S.readPairs===false;save();settings()">Lecture des paires · ${S.readPairs===false?'Non':'Oui'}</button></div><br><button class="pill" onclick="S.sound=!S.sound;save();settings()">Sons du jeu · ${S.sound?'Activés':'Désactivés'}</button></div><div class="box"><h3>Progression locale</h3><p>${storageOK?'Les données restent dans ce navigateur.':'Stockage indisponible.'} Exporte une copie avant de changer d’appareil ou d’effacer tes données.</p><button class="pill" onclick="backup()">Exporter mon bilan</button><p>Restaurer une sauvegarde</p><input type="file" accept=".json" onchange="restore(this.files[0])"></div></div>`)}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Mimosa-'+day()+'.json';a.click()}
+function settings(){show(`<div class="study"><h1>Réglages</h1><div class="box"><h3>Hors ligne · オフライン</h3><b id="state">${offline}</b><p>Sur iPhone, ouvre le site dans Safari, puis Partager et Sur l’écran d’accueil. Ouvre ensuite l’application en ligne et vérifie ici la disponibilité hors ligne avant de passer en mode avion.</p><p>Voix française intégrée · Kokoro, Siwis. Monte le volume multimédia et vérifie la sortie Bluetooth. 音声はオフラインでも使えます。</p><button class="pill" onclick="speak(.9,'Bonjour Miho !')">Tester la voix française</button><p id="soundcheck" role="status"></p><div class="wrap"><button class="pill" onclick="speak(.75,'Bonjour Miho !')">Test lent</button><button class="pill" onclick="tone(true,true)">Test réussite</button><button class="pill" onclick="tone(false,true)">Test erreur</button><button class="pill" onclick="S.readPairs=S.readPairs===false;save();settings()">Lecture des paires · ${S.readPairs===false?'Non':'Oui'}</button></div><br><button class="pill" onclick="S.sound=!S.sound;save();settings()">Sons du jeu · ${S.sound?'Activés':'Désactivés'}</button></div><div class="box"><h3>Progression locale</h3><p>${storageOK?'Les données restent dans ce navigateur.':'Stockage indisponible.'} Exporte une copie avant de changer d’appareil ou d’effacer tes données.</p><button class="pill" onclick="backup()">Exporter mon bilan et mon jardin</button><p>Restaurer une sauvegarde</p><input type="file" accept=".json" onchange="restore(this.files[0])"></div></div>`)}
+function backupSnapshot(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('mimosa.potager',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('jeu')
+  request.onerror=request.onblocked=reject
+  request.onsuccess=()=>{
+   const db=request.result
+   try{
+    const tx=db.transaction('jeu','readonly')
+    const read=tx.objectStore('jeu').get('garden')
+    let json
+    tx.onabort=reject
+    tx.oncomplete=()=>resolve(json)
+    // Les écritures du jardin attendent la fin de la transaction.
+    // Figer le profil ici, sous le verrou de la leçon, sans autre attente.
+    read.onsuccess=()=>{
+     try{
+      const gardenSound=localStorage.getItem('mimosa.jardin.son')
+      if(!ensureProfileCurrent()||read.result===null)throw Error()
+      json=JSON.stringify({version:1,profile:S,garden:read.result??null,gardenSound})
+     }catch(error){reject(error)}
+    }
+   }catch(error){reject(error)}
+   finally{db.close()}
+  }
+ })
+}
+async function backup(){
+ try{
+  const json=await backupSnapshot()
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}))
+  a.download='Mimosa-'+day()+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch{toast('Export impossible. Vérifie le stockage et réessaie.')}
+}
 async function restore(f){
  if(!f||!ensureProfileCurrent())return
  const initial=savedProfile
@@ -952,9 +988,12 @@ async function restore(f){
  try{x=JSON.parse(await f.text())}
  catch{return toast('Fichier illisible · Vérifie le format JSON')}
  if(!canReplace())return
+ const complete=x?.version===1
+ if(complete)x=x.profile
  try{validateBackup(x)}
  catch(error){return toast('Import refusé · '+error.message)}
- if(!confirm('Remplacer ta progression actuelle ?')||!canReplace())return
+ const question=complete?'Seule la progression sera restaurée. Le jardin actuel sera conservé. Remplacer ta progression ?':'Remplacer ta progression actuelle ?'
+ if(!confirm(question)||!canReplace())return
  delete x.session
  x.sound??=true
  x.history??=[]

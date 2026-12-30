@@ -24,6 +24,25 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
     page.locator('.hero .btn').first.wait_for()
     page.wait_for_function('!!navigator.serviceWorker.controller')
+    page.clock.set_fixed_time("2026-05-10T12:00:00Z")
+    page.context.set_offline(True)
+    run('settings()')
+
+    def download_backup():
+        requests = []
+        def record(request):
+            if request.url.startswith(('http:', 'https:')):
+                requests.append(request.url)
+        page.on('request', record)
+        with page.expect_download() as download:
+            page.get_by_role('button', name='Exporter').click()
+        data = json.loads(download.value.path().read_text())
+        page.remove_listener('request', record)
+        assert not requests, requests
+        return data
+
+    assert download_backup()['garden'] is None
+    page.context.set_offline(False)
     page.add_script_tag(url='./docs/jardin/potager.js')
     run("""async () => {
       const request = indexedDB.open('mimosa.potager', 1)
@@ -32,7 +51,15 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
         request.onerror = reject
         request.onsuccess = () => {
           const tx = request.result.transaction('jeu','readwrite')
-          tx.objectStore('jeu').put(potager.fresh(Date.now()),'garden')
+          const t=Date.now(), garden=potager.fresh(t)
+          garden.plots[0]={crop:0,start:t,ready:t+60000}
+          garden.study={cursor:1,balance:2,partial:{}}
+          garden.deliveries=[20260509]
+          garden.book[5]=1
+          garden.plate=5
+          garden.coins=15
+          localStorage.setItem('mimosa.jardin.son','off')
+          tx.objectStore('jeu').put(potager.validate(garden),'garden')
           tx.oncomplete = () => resolve()
           tx.onabort = reject
         }
@@ -89,15 +116,57 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     page.locator('.hero .btn').first.wait_for()
     assert len(dialogs) == 1 and run('S.days') == legacy['days']
     assert snapshot()[2] == before[2]
-    run('S.sound=false;begin(0)')
-    with page.expect_download() as download:
-        run('backup()')
-    upload(json.loads(download.value.path().read_text()))
+    run("""() => {
+      S.sound=false
+      S.history=[{i:0,day:date(-3),seconds:601,total:3,right:2,
+        observations:[{day:date(-3),format:'ear',skill:'hear',id:'w0',help:false,first:false,last:true}]}]
+      begin(1)
+      settings()
+    }""")
+    profile, _, garden = snapshot()
+    assert profile['session']['recalls']
+    exported = download_backup()
+    assert exported == dict(version=1, profile=profile, garden=garden, gardenSound='off')
+    # Une écriture déjà en file modifie le jardin et les XP pendant le clic.
+    run("""async () => {
+      const req=indexedDB.open('mimosa.potager')
+      await new Promise((resolve,reject)=>{
+        req.onerror=reject
+        req.onsuccess=()=>{
+          const db=req.result
+          document.querySelector('[onclick="backup()"]').addEventListener('click',()=>{
+            const store=db.transaction('jeu','readwrite').objectStore('jeu')
+            const read=store.get('garden')
+            read.onsuccess=()=>{
+              const next=read.result
+              next.coins=20
+              next.rev++
+              store.put(next,'garden')
+              gain(3)
+            }
+            db.close()
+          },{once:true,capture:true})
+          resolve()
+        }
+      })
+    }""")
+    changed = download_backup()
+    current, _, updated = snapshot()
+    assert current['days'] != profile['days'] and updated['coins'] == 20
+    assert changed == dict(version=1, profile=current, garden=updated, gardenSound='off')
+    upload(exported)
     page.locator('.hero .btn').first.wait_for()
     page.reload()
     page.locator('.hero .btn').first.wait_for()
     assert len(dialogs) == 2 and not run('S.session') and run('S.notes') == legacy['notes']
     assert run('S.sound') is False
+    run('settings()')
+    unexpected = []
+    page.on('download', lambda d: unexpected.append(d.suggested_filename))
+    run("() => {indexedDB.open=()=>{throw new DOMException('Denied','SecurityError')}}")
+    page.get_by_role('button', name='Exporter').click()
+    expect(page.locator('#msg')).to_contain_text('Export impossible')
+    assert not unexpected
     page.goto(Path('index.html').resolve().as_uri())
     page.locator('.hero .btn').first.wait_for()
     upload(legacy)
