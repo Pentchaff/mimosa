@@ -1,10 +1,10 @@
 # Mimosa · Carte des tâches
 
-Choisir la ligne qui décrit le résultat attendu. Commencer par la référence du domaine principal, puis suivre les renvois utiles au changement. Pour les domaines sans guide spécialisé, consulter le [guide commun](AGENTS.md).
+Choisir la ligne qui décrit le résultat attendu. Commencer par la référence du domaine principal, puis suivre les renvois utiles au changement. Pour les consignes transversales, consulter le [guide commun](AGENTS.md).
 
 | Tâche | Domaine principal et point de départ | Contrôle et complément |
 | --- | --- | --- |
-| Accepter une variante de dictée | **Pédagogie** · [Correction écrite](AGENTS.md#correction-écrite-p1) | Vérifier le verdict dans [le parcours écrit](tests/ecriture.py) et le score dans [la progression](tests/progression.mjs). Si les essais changent, vérifier aussi [les récompenses](tests/potager.mjs) côté gameplay. |
+| Accepter une variante de dictée | **Pédagogie** · [Correction et progression](docs/pedagogie/CONTEXT.md) | [Vérifier le verdict, la reprise et le score](docs/pedagogie/CONTEXT.md#contrôles). Si le décompte des essais change, vérifier aussi [les récompenses du jardin](tests/potager.mjs). |
 | Vérifier une récolte après reprise | **Gameplay** · [Du premier essai à la commande](docs/gameplay/README.md) | Suivre le solde au bilan dans [le test d’intégration](tests/integration.py). Pour les anciens profils, consulter [les règles de stockage](docs/technique/README.md#ancienne-sauvegarde). |
 | Revoir la réaction de Marcel | **Design** · [Scène, gestes et sons](docs/design/README.md) | Comparer la réaction animée et son rendu fixe dans [le test tactile](tests/jardin.py). Vérifier les effets sur les récompenses côté [gameplay](docs/gameplay/README.md). |
 | Vérifier une ancienne sauvegarde | **Technique** · [Compatibilité des données](docs/technique/README.md#ancienne-sauvegarde) | Examiner [les tests de stockage](tests/storage.mjs), puis suivre [les contrôles QA](docs/qa/README.md#ancienne-sauvegarde) sur profil fictif et [tester la reprise](tests/reprise.py). |
