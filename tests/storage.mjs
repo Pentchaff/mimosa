@@ -51,3 +51,15 @@ const withRecall=structuredClone(legacy)
 withRecall.session.steps.unshift('recall')
 withRecall.session.recalls=[{i:0,gap:3,due:day,help:true,shown:false}]
 assert.deepEqual(toLegacy(migrate(withRecall)),withRecall)
+
+import {validateBackup} from '../src/storage/profile.mjs'
+validateBackup(legacy)
+validateBackup(withRecall)
+const row=legacy.history[0]
+for(const delta of [
+  {days:[]},{notes:[]},{sound:1},{readPairs:'true'},{version:42},
+  {cards:{1:['2026-02-29',0]}},{cards:{1:[day,6]}},{cards:{1:[day,1,2]}},
+  {history:[{...row,right:3}]},{history:[{...row,recalls:[{day,i:40,gap:3}]}]},
+  {history:[{...row,observations:[{id:'w200'}]}]},{history:[{...row,writing:[]}]},
+  {session:{...legacy.session,attempts:{0:'false'}}}
+]) assert.throws(()=>validateBackup({...legacy,...delta}),JSON.stringify(delta))

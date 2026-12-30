@@ -1,5 +1,5 @@
 const key = 'mimosa-pages-v4';
-const files = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
+const files = ['./index.html', './src/storage/profile.mjs', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './docs/jardin/index.html', './docs/jardin/jardin.svg?v=2', './docs/jardin/atelier.css?v=9',
   './docs/jardin/sons.js', './docs/jardin/potager.js?v=10', './docs/jardin/atelier.js?v=10'];
 const urls = files.map(path => new URL(path, self.registration.scope).href);

@@ -10,7 +10,7 @@ Dans la revue, indiquer révision, commande ou gestes, environnement, attendu et
 
 1. Lancer [node tests/storage.mjs](../../tests/storage.mjs). Vérifier l’aller-retour des 40 leçons, 200 cartes, 120 erreurs et de la séance, la sauvegarde de l’original et sa conservation en cas de quota ou de profil invalide. Ce test utilise un stockage simulé et le [convertisseur isolé](../technique/README.md#ancienne-sauvegarde).
 2. Lancer [node tests/progression.mjs](../../tests/progression.mjs) puis [python3 tests/reprise.py](../../tests/reprise.py). Le profil historique doit rester lisible. Après rechargement, reprendre la dictée, se tromper puis réussir. À 360 et 1280 px, contrôler le premier essai, la note conservée et un seul bilan sans doubler les XP.
-3. Dans Réglages, exporter un profil fictif avec séance en cours. Dans un autre profil de test, importer et confirmer. Comparer progression et cartes après rechargement, sans reprise de la séance importée. Essayer ensuite un JSON mal formé et vérifier le message de refus et la progression intacte. Les tests précédents ne manipulent pas le sélecteur de fichier.
+3. Dans Réglages, exporter un profil fictif avec séance en cours. Dans un autre profil de test, importer et confirmer. Comparer progression et cartes après rechargement, sans reprise de la séance importée. Essayer ensuite un JSON mal formé et vérifier le message de refus et la progression intacte. Lancer [python3 tests/import.py](../../tests/import.py) pour vérifier le sélecteur hors ligne, les deux stockages et la persistance des XP après chaque refus.
 
 ## Deux entrées du jardin
 
