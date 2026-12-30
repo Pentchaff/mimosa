@@ -76,3 +76,13 @@ Dans index.html, contexts et prompts suivent strictement l’ordre de D. planRec
 ## Navigation du jardin
 
 Voir [les choix et alternatives](docs/choix-navigation-jardin.md). Dans index.html, openGarden affiche gardenVisit et conserve gardenFrame pour préserver la saisie. Dans docs/jardin/atelier.js, study appelle closeGarden(true) dans ce cadre. Depuis la page autonome, gardenLesson revient au potager par backGarden. Garder les chemins et les paramètres de version des ressources du jardin synchronisés avec sw.js. Lancer python3 tests/navigation.py puis python3 tests/integration.py avec Chromium. Contrôler les deux entrées publiques.
+
+## Skills de développement
+
+Pour une commande `/nom`, lire `.agents/skills/nom/SKILL.md`. Si un skill en appelle un autre et que l’outil Skill est absent, lire et suivre le fichier correspondant dans ce même dossier.
+
+- Cadrage et décisions avec `/grill-with-docs` et `/wayfinder`. Consulter les [conventions du glossaire et des décisions](docs/agents/domain.md).
+- Spécification et découpage avec `/to-spec` et `/to-tickets`. Utiliser [GitHub Issues](docs/agents/issue-tracker.md) et les [libellés de triage](docs/agents/triage-labels.md).
+- Livraison avec `/implement` et `/pr`, puis bilan avec `/retro`. Pour la revue du ticket, consulter aussi les conventions GitHub Issues.
+
+Les sept commandes et leurs huit dépendances proviennent de [mattpocock/skills](https://github.com/mattpocock/skills/tree/558baad362af1352fb24c7998d758ba15ed8d581) sous [licence MIT](.agents/skills/LICENSE).
