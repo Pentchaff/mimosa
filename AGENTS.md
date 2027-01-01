@@ -8,7 +8,7 @@ Pour choisir le domaine principal et les contrôles adaptés, suivre la [carte d
 
 ## Préparer une évolution
 
-Lire la [roadmap](docs/roadmap.md) et le lot concerné, puis consulter la [conception du jeu](docs/jeu.md), la [spécification pédagogique](docs/pedagogie.md) ou l’[architecture proposée](docs/architecture.md) selon le sujet. Distinguer les fonctionnalités prévues du code disponible. Pour un lot livré, mettre à jour son état et renseigner les contrôles et la référence du changement. Conserver les données personnelles hors du dépôt.
+Lire le lot concerné dans la [roadmap](docs/roadmap.md). Définir un résultat observable et suivre le [guide de pilotage](docs/pilotage/README.md) pour le suivi du lot. Ne publier aucune donnée personnelle, réponse ou sauvegarde.
 
 ## Commencer une tâche
 
@@ -23,62 +23,16 @@ Application statique de français pour japonophones, utilisable sur téléphone 
 
 `index.html` regroupe CSS, SVG, contenu, audio et JavaScript. Pour repérer les fonctions sans afficher les données audio, utiliser `grep -nE '^(async )?function |^const (raw|stories|clips|chimes)=' index.html | cut -c1-100`. Éviter le reformatage global.
 
-| Besoin | Points d’entrée |
-| --- | --- |
-| Interface et navigation | CSS en tête, modèle SVG `scene`, puis `show`, `home`, `plan`, `settings`. Conserver les fonctions appelées par les attributs HTML accessibles depuis ces gestionnaires. |
-| Leçon du jour | `start` → `begin` ou `resumeDay` → `dailyStep` → `advance` → `studio` → `finishDay`. Viser 10 min avec deux prolongations facultatives de 10 min. |
-| Exercices | `pairs` et `match` pour les associations FR/JA, `wordCheck` et `storyCheck` pour les étapes quotidiennes, `pick`, `run`, `norm`, `check` pour les exercices partagés ou libres. |
-| Révision et bilan | `due`, `review`, `retry`, `lex`, `gain`, `historyPanel`, `stats`. Les cartes stockent une date locale et un palier de 0 à 5. |
-| Voix et sons | `speak` recherche le texte exact dans `clips` et peut basculer vers une voix française du navigateur. `silence` et `playID` interrompent les anciennes lectures. `tone` utilise `chimes` pour les effets. |
-| Installation et cache | `manifest.webmanifest` et icônes pour l’installation. `sw.js` précache les fichiers et privilégie le réseau. L’enregistrement et le contrôle du cache sont en fin de HTML. |
-
-## Ajouter une fonctionnalité
-
-- Définir un résultat observable. Pour un exercice quotidien, ajouter son identifiant dans les étapes de `begin`, le traiter dans `dailyStep`, afficher le retour puis appeler `advance` une fois. Utiliser `record` pour retenir le premier essai. Tester aussi une session créée avant le changement, dont la liste des étapes est déjà enregistrée.
-- Pour une leçon, suivre le format de `raw` avec huit champs séparés par `|` — titre, cinq paires FR=JA séparées par des virgules, phrase avec [réponse], distracteurs séparés par /, traduction JA, explication JA, reformulation et question orale. Vérifier `D`, `W`, l’histoire au même indice dans `stories` et les clés audio, accents et apostrophes compris.
-- Le parcours actuel compte 8 chapitres, 40 leçons et 200 entrées. Avant de l’étendre, vérifier les tailles de groupes dans `plan`, les niveaux, les libellés et le modulo 40 dans `finishDay`.
-- Au démarrage, `openProfile` réserve le verrou avant de lire le profil. Vérifier `ensureProfileCurrent` avant mutation et tester la reprise avec `python3 tests/onglets.py`.
-- La progression `S` est enregistrée par `save` dans `localStorage.miho`. Les identifiants dépendent de la position (mot = i × 5 + k, erreur = i × 10 + stage). Tout réordonnancement nécessite une migration des références existantes. Prévoir des valeurs par défaut pour les anciennes sauvegardes. Vérifier `backup` et `restore` qui, à l’import, écarte la session en cours. Ne pas publier de sauvegarde personnelle.
-- Pour une nouvelle ressource hors ligne, ajouter un chemin relatif dans `files` de `sw.js`. Si la clé de cache change, synchroniser les deux occurrences dans `sw.js` et `index.html` (actuellement `mimosa-pages-v5`). Préserver les chemins relatifs sous `/mimosa/`.
-
 ## Corriger et vérifier
 
-Reproduire le bug avant modification. Relever l’écran, le mode, les étapes, le résultat attendu et le résultat observé. Pour isoler un problème de cache ou de progression, comparer avec un profil de test neuf en conservant les données existantes. Corriger la cause puis rejouer le scénario initial et un parcours voisin.
+Suivre les [contrôles QA](docs/qa/README.md). Les anciennes sections renvoient désormais aux guides responsables.
 
-Choisir les contrôles pertinents pour le changement.
-
-- **Interface** — vérifier sur mobile et ordinateur les boutons, le clavier, la navigation, les textes japonais, la réduction des animations et les erreurs console.
-- **Leçon** — faire une erreur puis réussir, recharger en cours de route, reprendre et vérifier que le bilan et les XP ne sont comptés qu’une fois. Essayer aussi le mode libre.
-- **Données** — tester une ancienne sauvegarde, un export puis import sur profil de test et le rejet d’un JSON invalide.
-- **Audio** — essayer un mot et une phrase, vitesse normale puis lente, changer d’écran pendant la lecture et vérifier l’arrêt. Distinguer lecture réellement entendue et simple déclenchement du lecteur.
-- **Hors ligne** — ouvrir en ligne, attendre la confirmation du cache, couper le réseau et recharger. Tester la leçon et les voix embarquées puis rétablir le réseau et vérifier la mise à jour.
-- **Diff** — examiner `git diff --stat` et `git diff --check`. Vérifier que les blocs audio restent intacts si la tâche ne les concerne pas.
-
-## Travaux du premier jalon
-
-Lancer `node tests/progression.mjs`, `node tests/storage.mjs` et `node tests/jardin.mjs` depuis la racine avec Node 20 ou ultérieur. Pour le navigateur, installer Playwright Python et son Chromium, puis lancer `python3 tests/reprise.py`. Les contrôles et limites figurent dans la roadmap. Le jardin sous `docs/jardin/` mémorise le choix du son dans localStorage (`mimosa.jardin.son`) et le potager dans IndexedDB (`mimosa.potager`, magasin jeu, clé garden). Le jardin lit miho sans jamais le modifier. Le dialogue lesson lance la leçon existante dans une iframe de même origine via requestGardenLesson(). Le cadre reste en mémoire pendant une séance et gardenPaused() suspend les deux chronos. potager.sync rapproche session.attempts et history dans la transaction du jardin. Conserver la correspondance entre les deux au bilan et exécuter aussi python3 tests/integration.py. Le service de la première commande déclenche served et initialise une seule fois les récompenses. Conserver les indices du catalogue dans potager.js. Les mutations passent par apply puis par la transaction de atelier.js. Tester avec `node tests/potager.mjs` et `python3 tests/potager.py` (WIDTH facultative en pixels). Les cinq bruitages sont dans `sons.js`, chargé avant le script du jardin. Exécuter `python3 tests/sons.py` avec les mêmes prérequis que le test tactile pour vérifier les WAV natifs, le repli Web Audio et le refus de lecture. `src/storage/profile.mjs` expose le convertisseur et `validateBackup` pour l’import. Après modification du profil, synchroniser le bloc généré via `node src/storage/embed.mjs` puis tester hors ligne avec `python3 tests/import.py`. Le site utilise toujours les indices historiques, conserver ce format tant que la migration des lecteurs et des écritures n’est pas terminée.
-
-Pour tester les gestes du jardin, exécuter `python3 tests/jardin.py` avec Playwright et Chromium (variable CHROMIUM facultative pour son chemin). Le site public est servi par la branche `gh-pages`. Une modification sur main seule ne le met pas à jour. Pour publier le jardin, vérifier les deux branches et reporter uniquement les ressources de docs/jardin/ concernées sur gh-pages, sans écraser l’accueil. Vérifier ensuite [la page en ligne](https://pentchaff.github.io/mimosa/docs/jardin/) et une interaction.
-
-La terrasse de Marcel utilise menu et order dans potager.js, ainsi que episodes dans atelier.js. Conserver leur ordre, car les dates locales de deliveries identifient les souvenirs par leur position. Seule l’action deliver valide une commande. Tester avec python3 tests/terrasse.py et node tests/potager.mjs.
-
-Dans atelier.js, kitchen(i) produit la scène SVG de plateView après la sauvegarde du plat. Garder les scènes et les sons dish alignés sur les indices de potager.recipes. Le bouton watchCook rejoue uniquement la présentation. Les animations sont dans atelier.css et mix dans index.html. Toujours vérifier le rendu statique avec les animations coupées.
-
-## Correction écrite P1
-
-Dans index.html, l’étape historique dictate affiche writingBox et propose expression libre ou dictée. assessPhrase compare la saisie aux modèles et à otherWays dans l’ordre de D. Le verdict compare ouvre une autoévaluation sans note. Dans session.attempts, cette valeur compte pour le jardin, seuls les booléens entrent dans le score. finishDay conserve compared et writing (premier et dernier verdict, mode, aide), sans le texte. Garder potager.sync compatible avec ces deux formats. Lancer node tests/progression.mjs, node tests/potager.mjs et les tests Playwright ecriture.py, reprise.py et integration.py. Vérifier les empreintes Git de l’index complet sur les deux branches, y compris les voix.
-
-## Compétences P1
-
-Dans index.html, observe enregistre les essais dans session.observations puis finishDay les conserve dans history. Les identifiants w et l suivent W et D. Les compteurs de skillsPanel sont indépendants des XP et des récompenses. Garder les versions de séance antérieures compatibles. Les résultats antérieurs sans observation ne sont pas convertis en acquis. Les aides passent par aid ou writingHelp. guidance utilise les essais comparables du même format. focusWord choisit séparément un rappel en écoute et en écriture. Tester avec node tests/progression.mjs et python3 tests/competences.py en complément des tests de reprise.
-
-## Rappels en contexte P1
-
-Dans index.html, contexts et prompts suivent strictement l’ordre de D. planRecall utilise la première date de séance terminée par leçon et les rappels consignés dans history. begin place au plus deux étapes recall en tête de séance. Ne jamais réordonner une séance déjà commencée. recallScene ne montre l’exemple qu’après réponse. gradeRecall rattache sayAgain ou writeAgain à la leçon d’origine, hors score. Le texte libre reste uniquement à l’écran. Tester le calendrier avec node tests/progression.mjs, la migration avec node tests/storage.mjs et le parcours tactile avec python3 tests/rappels.py.
-
-## Navigation du jardin
-
-Voir [les choix et alternatives](docs/choix-navigation-jardin.md). Dans index.html, openGarden affiche gardenVisit et conserve gardenFrame pour préserver la saisie. Dans docs/jardin/atelier.js, study appelle closeGarden(true) dans ce cadre. Depuis la page autonome, gardenLesson revient au potager par backGarden. Garder les chemins et les paramètres de version des ressources du jardin synchronisés avec sw.js. Lancer python3 tests/navigation.py puis python3 tests/integration.py avec Chromium. Contrôler les deux entrées publiques.
+- <a name="ajouter-une-fonctionnalité"></a>[Ajouter un exercice ou une leçon](docs/pedagogie/CONTEXT.md#ajouter-un-exercice-ou-une-leçon) ou choisir une autre tâche dans la [carte](CONTEXT.md).
+- <a name="travaux-du-premier-jalon"></a>[Premier jalon du jardin](docs/gameplay/README.md) et [publication](docs/technique/README.md#publication).
+- <a name="correction-écrite-p1"></a>[Correction écrite](docs/pedagogie/CONTEXT.md#accepter-une-variante-de-dictée).
+- <a name="compétences-p1"></a>[Compétences](docs/pedagogie/CONTEXT.md#compétences).
+- <a name="rappels-en-contexte-p1"></a>[Rappels en contexte](docs/pedagogie/CONTEXT.md#rappels).
+- <a name="navigation-du-jardin"></a>[Navigation du jardin](docs/gameplay/README.md#retour-à-la-leçon).
 
 ## Skills de développement
 

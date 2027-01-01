@@ -4,6 +4,8 @@
 
 Depuis la racine, utiliser un profil fictif. Pour les fichiers `.mjs`, utiliser Node ≥ 20 (`node tests/storage.mjs`). Pour les `.py`, installer Playwright Python. Ensuite, installer Chromium (`python3 -m playwright install chromium`) ou définir `CHROMIUM` vers un exécutable compatible. Les scripts ouvrent leur propre site de test.
 
+Avant correction, reproduire le problème et noter écran, mode, étapes, attendu et résultat observé. Pour isoler le cache ou la progression, comparer avec un profil neuf sans effacer les données. Corriger la cause et rejouer le scénario et un parcours voisin. Sur mobile et ordinateur, contrôler boutons, clavier, navigation, textes japonais, animations réduites et erreurs console. Vérifier `git diff --stat`, `git diff --check` et l’intégrité des blocs audio hors périmètre.
+
 Dans la revue, indiquer révision, commande ou gestes, environnement, attendu et observation anonymisée. **Réussi** si les assertions ou observations concordent, **échec** si le comportement diverge (préciser l’étape), **non exécuté** si le scénario n’a pas démarré (préciser le prérequis manquant). En cas d’arrêt, distinguer les étapes atteintes de celles restant à vérifier. Ne joindre aucune sauvegarde ni réponse personnelle.
 
 ## Ancienne sauvegarde
@@ -14,7 +16,7 @@ Dans la revue, indiquer révision, commande ou gestes, environnement, attendu et
 
 ## Deux entrées du jardin
 
-Suivre les [choix de navigation](../choix-navigation-jardin.md) et les [gestionnaires des deux cadres](../../AGENTS.md#navigation-du-jardin).
+Suivre les [choix de navigation](../choix-navigation-jardin.md) et les [gestionnaires des deux cadres](../gameplay/README.md#retour-à-la-leçon).
 
 1. Lancer [python3 tests/navigation.py](../../tests/navigation.py) avec le port local dynamique autorisé. Après amorçage du cache en ligne sous `/mimosa/`, le script coupe le réseau et recharge.
    - **Depuis la leçon**, saisir une phrase, ouvrir Jardin (`gardenFrame`), puis revenir à la leçon. Le temps d’étude reste figé pendant la visite, la saisie reste intacte et aucun cadre supplémentaire ne s’empile.
@@ -25,8 +27,9 @@ Suivre les [choix de navigation](../choix-navigation-jardin.md) et les [gestionn
 
 | Comportement | Contrôles depuis la racine | Attendu et limite |
 | --- | --- | --- |
+| Concurrence | [onglets.py](../../tests/onglets.py) | [Reprise et verrou du profil](../technique/README.md#progression-entre-onglets-17), bilan unique et détection des modifications externes. |
 | Dictée, compétences, rappels | [progression.mjs](../../tests/progression.mjs), [ecriture.py](../../tests/ecriture.py), [competences.py](../../tests/competences.py), [rappels.py](../../tests/rappels.py) | Autoévaluation hors score, aides distinctes, rappels repris à la bonne échéance. Vérifier aussi le mode libre à la main. |
 | Gestes et réaction | [jardin.mjs](../../tests/jardin.mjs), [jardin.py](../../tests/jardin.py) | Service unique, réaction visible même avec animations réduites. Examiner aussi textes japonais et clavier sur téléphone. |
-| Récolte, cuisine, terrasse | [potager.mjs](../../tests/potager.mjs), [potager.py](../../tests/potager.py), [terrasse.py](../../tests/terrasse.py) | Stock et album conservés à la reprise, commande servie une fois. Vérifier visuellement le plat statique et le rejeu sans gain supplémentaire. |
+| Récolte, cuisine, terrasse | [potager.mjs](../../tests/potager.mjs), [potager.py](../../tests/potager.py) (`WIDTH` facultative en pixels), [terrasse.py](../../tests/terrasse.py) | Stock et album conservés à la reprise, commande servie une fois. Vérifier visuellement le plat statique et le rejeu sans gain supplémentaire. |
 | Sons et voix | [sons.py](../../tests/sons.py), [reprise.py](../../tests/reprise.py) | WAV, repli, refus, silence et déclenchement de la célébration. Écouter réellement un mot et une phrase aux deux vitesses, vérifier l’arrêt au changement d’écran. |
 | Hors ligne et publication | [navigation.py](../../tests/navigation.py), puis [vérification du site](../technique/README.md#publication) | Sur téléphone, attendre le cache, recharger en mode avion, essayer leçon, jardin et voix embarquées, reconnecter et vérifier la mise à jour. Chromium local ne valide ni Safari ni la version publiée. |
