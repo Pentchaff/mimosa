@@ -333,10 +333,6 @@ const byId=id=>document.getElementById(id)
 const audioButton=byId('sound')
 const soundKey='mimosa.jardin.son'
 let enabled=true
-try{
-  const saved=localStorage.getItem(soundKey)
-  enabled=saved===null?JSON.parse(localStorage.getItem('miho')||'{}')?.sound!==false:saved!=='off'
-}catch{}
 const samples=new Map(),mixes=new Map()
 let player,ctx,source,serial=0
 const report=message=>{byId('audioStatus').textContent=message}
@@ -457,7 +453,16 @@ function sound(cue){
     pending.then(()=>{clearTimeout(timer);started()},()=>{clearTimeout(timer);fallback()})
   }catch{fallback()}
 }
+function reloadSound(){
+  try{
+    const saved=localStorage.getItem(soundKey)
+    enabled=saved===null?JSON.parse(localStorage.getItem('miho')||'{}')?.sound!==false:saved!=='off'
+    if(!enabled)stopSounds()
+    audioUI()
+  }catch{}
+}
 function setSound(on){
+  try{if(localStorage.getItem('mimosa.restore'))return report('Restauration en cours.')}catch{}
   enabled=on
   try{localStorage.setItem(soundKey,on?'on':'off')}catch{}
   audioUI()
@@ -466,7 +471,7 @@ function setSound(on){
 }
 audioButton.onclick=()=>setSound(!enabled)
 byId('testSound').onclick=()=>setSound(true)
-audioUI()
+reloadSound()
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)stopSounds()})
 globalThis.addEventListener?.('pagehide',stopSounds)
 const prompts=[
@@ -572,6 +577,6 @@ byId('motion').onclick=()=>{
 }
 draw()
 </script>
-<script src="potager.js?v=10"></script>
-<script src="atelier.js?v=11"></script>
+<script src="potager.js?v=11"></script>
+<script src="atelier.js?v=12"></script>
 </html>

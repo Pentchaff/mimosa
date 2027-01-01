@@ -118,8 +118,9 @@ function ensureProfileCurrent(){
 function openProfile(){
  const unavailable=()=>readOnly('Impossible de protéger la sauvegarde. Vérifie le stockage et ouvre Mimosa dans un navigateur récent en HTTPS.')
  if(!navigator.locks)return unavailable()
- navigator.locks.request('mimosa.miho',{ifAvailable:true},lock=>{
+ navigator.locks.request('mimosa.miho',{ifAvailable:true},async lock=>{
   if(!lock)return readOnly('Continue dans l’autre onglet Mimosa ou ferme-le pour reprendre ici avec la dernière sauvegarde.')
+  if(localStorage[gardenRules.journal])await withGarden()
   savedProfile=localStorage.miho
   Object.assign(S,JSON.parse(savedProfile||'{}'))
   const held=new Promise(resolve=>releaseProfile=resolve)
@@ -130,13 +131,13 @@ function openProfile(){
 }
 addEventListener('pagehide',()=>{releaseProfile?.();releaseProfile=null})
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-addEventListener('storage',ensureProfileCurrent)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureProfileCurrent()})
+addEventListener('storage',()=>{if(!restoring)ensureProfileCurrent()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!restoring)ensureProfileCurrent()})
 for(const event of ['click','input','change','keydown'])document.addEventListener(event,e=>{
  if(e.key!=='Tab'&&e.target.id!=='retryProfile'&&!ensureProfileCurrent()){e.preventDefault();e.stopImmediatePropagation()}
 },true)
 function save(){
- if(!ensureProfileCurrent())return false
+ if(restoring||!ensureProfileCurrent())return false
  try{
   const nextProfile=JSON.stringify(S)
   localStorage.miho=nextProfile
@@ -403,6 +404,183 @@ function validateBackup(profile){
 }
 
 return {formats,validateBackup}
+})()
+const gardenRules=(()=>{
+// Règles du potager. Les indices du catalogue sont persistants, ajouter en fin de liste.
+const potager=(()=>{
+  const names=['Basilic','Radis','Salade','Tomate','Fraise','Citrouille','Pain','Beurre','Lait','Œuf','Farine','Sucre']
+  const jp=['バジル','ラディッシュ','レタス','トマト','いちご','かぼちゃ','パン','バター','牛乳','卵','小麦粉','砂糖']
+  const minutes=[1,5,15,60,180,480]
+  const recipes=[
+    ['Tomates au basilic',[3,0],'Coupe la tomate puis ajoute les feuilles.','Couper la tomate','Mixer les feuilles'],
+    ['Tartine aux radis',[6,7,1],'Étale le beurre avant de garnir le pain de radis.','Beurrer le pain','Garnir le pain'],
+    ['Salade composée',[2,1,3],'Mélange les trois légumes dans un saladier.','Mélanger les légumes','Faire bouillir les légumes'],
+    ['Soupe de citrouille',[5,8],'Fais cuire la citrouille dans le lait avant de mixer.','Faire cuire la citrouille','Mixer la citrouille crue'],
+    ['Fraises au sucre',[4,11],'Saupoudre légèrement les fraises de sucre.','Ajouter un peu de sucre','Verser tout le sucre'],
+    ['Crêpe',[10,9,8],'Le premier côté est doré. Retourne la crêpe.','La cuire de l’autre côté','La plier en quatre'],
+    ['Pain perdu',[6,9,8,7],'Trempe le pain dans le mélange avant de le faire dorer.','Tremper le pain','Faire dorer le pain'],
+    ['Omelette au basilic',[9,0,7],'Bats les œufs avant de les verser dans la poêle.','Fouetter les œufs','Verser les œufs entiers']
+  ]
+  // Chaque date de livraison correspond à un épisode, dans cet ordre immuable.
+  const menu=[5,1,7,6,0,2,3,4]
+  function order(s){
+    const dates=s.deliveries||[]
+    return dates.at(-1)===s.day?null:menu[dates.length]??null
+  }
+  function day(t){
+    const d=new Date(t)
+    return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()
+  }
+  const fresh=t=>({schema:1,rev:0,day:day(t),time:t,seeds:minutes.map(()=>1),plots:[null,null],
+    stock:names.map((_,i)=>+(i===0||i>=6)),book:recipes.map((_,i)=>+(i===0)),
+    plate:null,coins:0,pot:false,practice:0})
+  const nat=n=>Number.isSafeInteger(n)&&n>=0
+  const index=(i,n)=>nat(i)&&i<n
+  function require(ok){if(!ok)throw Error('Action indisponible')}
+  function calendarDay(n){
+    if(!nat(n)||String(n).length!==8)return false
+    const iso=String(n).replace(/^(....)(..)(..)$/, '$1-$2-$3')
+    return Number.isFinite(Date.parse(iso))&&new Date(iso).toISOString().startsWith(iso)
+  }
+  function validate(s){
+    require(s&&calendarDay(s.day)&&Number.isFinite(new Date(s.time).getTime()))
+    require(s.schema===1&&[s.rev,s.time,s.day,s.coins,s.practice].every(nat)&&typeof s.pot==='boolean')
+    for(const [arr,length] of [[s.seeds,6],[s.stock,12],[s.book,8]])require(Array.isArray(arr)&&arr.length===length&&arr.every(nat))
+    require(s.plate===null||index(s.plate,8))
+    require(Array.isArray(s.plots)&&s.plots.length===2&&s.plots.every(p=>p===null||index(p.crop,6)&&nat(p.ready)&&nat(p.start)&&p.start<=s.time&&p.ready>=p.start&&p.ready<=p.start+minutes[p.crop]*60000))
+    if(s.deliveries!==undefined){
+      const dates=s.deliveries
+      require(Array.isArray(dates)&&dates.length<=menu.length&&dates.every((d,i)=>calendarDay(d)&&d<=s.day&&(!i||dates[i-1]<d)))
+    }
+    if(s.study!==undefined){
+      const ledger=s.study
+      require(ledger&&nat(ledger.cursor)&&nat(ledger.balance))
+      const partial=ledger.partial
+      require(partial&&typeof partial==='object'&&!Array.isArray(partial))
+      require(Object.entries(partial).every(([key,n])=>String(Number(key))===key&&index(Number(key),40)&&nat(n)))
+    }
+    return s
+  }
+  // La séance passe de session à history au bilan. Premier relevé sans rétroactivité.
+  function sync(old,{history=[],session}){
+    if(!Array.isArray(history)||history.length<(old.study?.cursor||0))return old
+    const s=structuredClone(old)
+    const ledger=s.study??={cursor:history.length,balance:0,partial:{}}
+    while(ledger.cursor<history.length){
+      const h=history[ledger.cursor++]
+      if(!index(h?.i,40)||!nat(h.total))return old
+      ledger.balance+=Math.max(0,h.total+Number(h.compared===true)-(ledger.partial[h.i]||0))
+      ledger.partial={}
+    }
+    if(index(session?.i,40)&&session.attempts){
+      const n=Object.values(session.attempts).filter(v=>typeof v==='boolean'||v==='compare').length
+      const previous=ledger.partial[session.i]||0
+      if(n>previous){
+        if(old.study)ledger.balance+=n-previous
+        ledger.partial[session.i]=n
+      }
+    }
+    if(JSON.stringify(old.study)===JSON.stringify(ledger))return old
+    s.rev++
+    return validate(s)
+  }
+  function tick(s,t){
+    s.time=Math.max(s.time,t)
+    const today=day(s.time)
+    if(today>s.day){
+      for(let i=6;i<12;i++)s.stock[i]=Math.max(1,s.stock[i])
+      s.day=today
+    }
+  }
+  function apply(old,a,t){
+    const s=structuredClone(validate(old))
+    require(a.rev===s.rev)
+    tick(s,t)
+    const {i,j}=a,p=s.plots[i]
+    switch(a.type){
+      case 'tick':break
+      case 'sow':
+        require(index(i,2)&&!p&&index(j,6)&&s.seeds[j]>0)
+        s.seeds[j]--
+        s.plots[i]={crop:j,start:s.time,ready:s.time+minutes[j]*60000}
+        break
+      case 'pick':
+        require(index(i,2)&&p&&s.time>=p.ready)
+        s.stock[p.crop]+=2
+        s.plots[i]=null
+        break
+      case 'redeem':case 'practice':
+        require(index(i,12))
+        if(a.type==='redeem'){
+          require(s.study?.balance>0)
+          s.study.balance--
+        }else{
+          require(a.answer===i)
+          s.practice++
+        }
+        if(a.reward==='grow'){
+          require(index(j,2)&&s.plots[j]?.crop===i&&s.plots[j].ready>s.time)
+          s.plots[j].ready=Math.max(s.time,s.plots[j].ready-300000)
+        }else if(a.reward==='help'){
+          const target=order(s)
+          require(a.type==='practice'&&target!==null&&recipes[target][1].includes(i)&&!s.stock[i]&&s.plate!==target)
+          s.stock[i]++
+        }else if(i<6)s.seeds[i]++
+        else s.stock[i]++
+        break
+      case 'cook':
+        require(index(i,8)&&s.plate===null&&a.answer===recipes[i][3])
+        for(const k of recipes[i][1]){require(s.stock[k]>0);s.stock[k]--}
+        s.book[i]++
+        s.plate=i
+        break
+      case 'deliver':
+        require(index(i,8)&&s.plate===i&&order(s)===i)
+        s.deliveries??=[]
+        s.deliveries.push(s.day)
+        s.coins+=5
+        s.plate=null
+        break
+      case 'sell':case 'give':
+        require(index(i,8)&&s.plate===i)
+        if(a.type==='sell')s.coins+=5
+        s.plate=null
+        break
+      case 'pot':
+        require(s.coins>=10&&!s.pot)
+        s.coins-=10
+        s.pot=true
+        break
+      default:require(false)
+    }
+    s.rev++
+    return validate(s)
+  }
+  function restoreGarden(garden,cursor){
+    if(!garden)return null
+    return validate({...garden,study:{cursor,balance:garden.study?.balance??0,partial:{}}})
+  }
+  const journal='mimosa.restore',soundKey='mimosa.jardin.son'
+  function writeLocal(key,value){
+    if(value===null)localStorage.removeItem(key)
+    else localStorage.setItem(key,value)
+    require(localStorage.getItem(key)===value)
+  }
+  // Sous transaction exclusive, le jeton confirme que le jardin a été écrit.
+  // Sinon les anciennes valeurs restent disponibles, même après fermeture.
+  function recover(token){
+    const raw=localStorage.getItem(journal)
+    if(!raw)return
+    const old=JSON.parse(raw)
+    if(old.id!==token){
+      writeLocal('miho',old.profile)
+      writeLocal(soundKey,old.sound)
+    }
+    writeLocal(journal,null)
+  }
+  return {restoreGarden,journal,soundKey,writeLocal,recover,menu,order,names,jp,minutes,recipes,day,apply,fresh,validate,sync}
+})()
+return potager
 })()
 // Fin profil autonome
 function aid(){
@@ -937,32 +1115,12 @@ function retry(k){writingMode='free';d=D[Math.floor(k/10)];stage=k%10;mode=3;run
 function lex(q){$('#lex').innerHTML=W.filter(w=>w.slice(0,2).some(a=>norm(a).includes(norm(q)))).map(([a,b,k])=>`<div class="between" style="padding:14px 0;border-bottom:1px solid #ddd"><button onclick="speak(.88,W[${k}][0])">${ico(4)} ${a}</button><button onclick="start(${Math.floor(k/5)})">${b}</button></div>`).join('')||'Aucun résultat'}
 function stats(){show(`<h1>Mon bilan</h1>${skillsPanel(recent(),true)}${recallPanel()}${historyPanel()}<div class="box"><h3>${S.done.length} / 40 leçons</h3>${bar(S.done.length*2.5)}<p>${Object.keys(S.cards).length} mots vus · ${Object.values(S.cards).filter(x=>x[1]>=3).length} revus au moins deux fois à échéance</p><b>${Object.keys(S.days).length} jours actifs</b><div class="wrap">${Array.from({length:7},(_,i)=>'<div class="badge" style="background:'+(S.days[date(i-6)]?'#c8f3d7':'#efefea')+'">'+date(i-6).slice(5).split('-').reverse().join('/')+'<br>'+ (S.days[date(i-6)]||0)+' XP</div>').join('')}</div><button class="pill" onclick="settings()">Sauvegarde et réglages</button></div><h2 class="section">Mon carnet</h2>${D.filter(a=>S.notes[a.i]).map(a=>`<details><summary>${a.title}</summary><p style="white-space:pre-wrap">${esc(S.notes[a.i])}</p><button class="link" onclick="start(${a.i},2)">Reprendre</button></details>`).join('')||'Tes réponses libres seront conservées ici.'}`,3)}
 let offline=location.protocol=='file:'?'Fichier autonome':'Vérification en cours…'
-function settings(){show(`<div class="study"><h1>Réglages</h1><div class="box"><h3>Hors ligne · オフライン</h3><b id="state">${offline}</b><p>Sur iPhone, ouvre le site dans Safari, puis Partager et Sur l’écran d’accueil. Ouvre ensuite l’application en ligne et vérifie ici la disponibilité hors ligne avant de passer en mode avion.</p><p>Voix française intégrée · Kokoro, Siwis. Monte le volume multimédia et vérifie la sortie Bluetooth. 音声はオフラインでも使えます。</p><button class="pill" onclick="speak(.9,'Bonjour Miho !')">Tester la voix française</button><p id="soundcheck" role="status"></p><div class="wrap"><button class="pill" onclick="speak(.75,'Bonjour Miho !')">Test lent</button><button class="pill" onclick="tone(true,true)">Test réussite</button><button class="pill" onclick="tone(false,true)">Test erreur</button><button class="pill" onclick="S.readPairs=S.readPairs===false;save();settings()">Lecture des paires · ${S.readPairs===false?'Non':'Oui'}</button></div><br><button class="pill" onclick="S.sound=!S.sound;save();settings()">Sons du jeu · ${S.sound?'Activés':'Désactivés'}</button></div><div class="box"><h3>Progression locale</h3><p>${storageOK?'Les données restent dans ce navigateur.':'Stockage indisponible.'} Exporte une copie avant de changer d’appareil ou d’effacer tes données.</p><button class="pill" onclick="backup()">Exporter mon bilan et mon jardin</button><p>Restaurer une sauvegarde</p><input type="file" accept=".json" onchange="restore(this.files[0])"></div></div>`)}
+function settings(){show(`<div class="study"><h1>Réglages</h1><div class="box"><h3>Hors ligne · オフライン</h3><b id="state">${offline}</b><p>Sur iPhone, ouvre le site dans Safari, puis Partager et Sur l’écran d’accueil. Ouvre ensuite l’application en ligne et vérifie ici la disponibilité hors ligne avant de passer en mode avion.</p><p>Voix française intégrée · Kokoro, Siwis. Monte le volume multimédia et vérifie la sortie Bluetooth. 音声はオフラインでも使えます。</p><button class="pill" onclick="speak(.9,'Bonjour Miho !')">Tester la voix française</button><p id="soundcheck" role="status"></p><div class="wrap"><button class="pill" onclick="speak(.75,'Bonjour Miho !')">Test lent</button><button class="pill" onclick="tone(true,true)">Test réussite</button><button class="pill" onclick="tone(false,true)">Test erreur</button><button class="pill" onclick="S.readPairs=S.readPairs===false;save();settings()">Lecture des paires · ${S.readPairs===false?'Non':'Oui'}</button></div><br><button class="pill" onclick="S.sound=!S.sound;save();settings()">Sons du jeu · ${S.sound?'Activés':'Désactivés'}</button></div><div class="box"><h3>Progression locale</h3><p>${storageOK?'Les données restent dans ce navigateur.':'Stockage indisponible.'} Exporte une copie avant de changer d’appareil ou d’effacer tes données.</p><button class="pill" onclick="backup()">Exporter mon bilan et mon jardin</button><p>Restaurer une sauvegarde</p><input type="file" accept=".json" onchange="restore(this.files[0]);this.value=''"></div></div>`)}
 function backupSnapshot(){
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open('mimosa.potager',1)
-  request.onupgradeneeded=()=>request.result.createObjectStore('jeu')
-  request.onerror=request.onblocked=reject
-  request.onsuccess=()=>{
-   const db=request.result
-   try{
-    const tx=db.transaction('jeu','readonly')
-    const read=tx.objectStore('jeu').get('garden')
-    let json
-    tx.onabort=reject
-    tx.oncomplete=()=>resolve(json)
-    // Les écritures du jardin attendent la fin de la transaction.
-    // Figer le profil ici, sous le verrou de la leçon, sans autre attente.
-    read.onsuccess=()=>{
-     try{
-      const gardenSound=localStorage.getItem('mimosa.jardin.son')
-      if(!ensureProfileCurrent()||read.result===null)throw Error()
-      json=JSON.stringify({version:1,profile:S,garden:read.result??null,gardenSound})
-     }catch(error){reject(error)}
-    }
-   }catch(error){reject(error)}
-   finally{db.close()}
-  }
+ return withGarden((store,garden)=>{
+  if(!ensureProfileCurrent()||garden===null)throw Error()
+  const gardenSound=localStorage.getItem(gardenRules.soundKey)
+  return JSON.stringify({version:1,profile:S,garden:garden??null,gardenSound})
  })
 }
 async function backup(){
@@ -975,6 +1133,36 @@ async function backup(){
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch{toast('Export impossible. Vérifie le stockage et réessaie.')}
 }
+// La leçon détient déjà le verrou du profil. Une seule transaction sérialise
+// l'import avec les récoltes, les récompenses et la reprise du jardin autonome.
+function withGarden(change){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('mimosa.potager',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('jeu')
+  let blocked=false
+  request.onblocked=()=>{blocked=true;reject(Error())}
+  request.onerror=reject
+  request.onsuccess=()=>{
+   const db=request.result
+   try{
+    if(blocked)return
+    const tx=db.transaction('jeu','readwrite',{durability:'strict'})
+    const store=tx.objectStore('jeu'),token=store.get('restoreId'),read=store.get('garden')
+    let result
+    tx.onabort=()=>reject(tx.error||Error())
+    tx.oncomplete=()=>resolve(result)
+    read.onsuccess=()=>{
+     try{
+      gardenRules.recover(token.result)
+      if(change)result=change(store,read.result)
+     }catch{tx.abort()}
+    }
+   }catch(error){reject(error)}
+   finally{db.close()}
+  }
+ })
+}
+let restoring=false
 async function restore(f){
  if(!f||!ensureProfileCurrent())return
  const initial=savedProfile
@@ -989,17 +1177,62 @@ async function restore(f){
  catch{return toast('Fichier illisible · Vérifie le format JSON')}
  if(!canReplace())return
  const complete=x?.version===1
- if(complete)x=x.profile
- try{validateBackup(x)}
+ const profile=complete?x.profile:x
+ try{
+  if(complete){
+   if(![null,'on','off'].includes(x.gardenSound))throw Error()
+   if(x.garden!==null)gardenRules.validate(x.garden)
+  }
+ }catch{return toast('Import refusé · Données du jardin invalides')}
+ try{validateBackup(profile)}
  catch(error){return toast('Import refusé · '+error.message)}
- const question=complete?'Seule la progression sera restaurée. Le jardin actuel sera conservé. Remplacer ta progression ?':'Remplacer ta progression actuelle ?'
- if(!confirm(question)||!canReplace())return
- delete x.session
- x.sound??=true
- x.history??=[]
- S=x;daily=null;save();home()
+ const preview=['Remplacer la progression et les réglages de la leçon ?',
+  complete?(x.garden?'Le jardin et ses sons seront remplacés.':'Cette copie sans jardin effacera le jardin actuel et remplacera ses réglages sonores.'):'Ancien bilan · Le jardin et ses sons seront conservés.']
+ if(S.session)preview.push('La séance en pause sur cet appareil sera supprimée sans bilan.')
+ if(profile.session)preview.push('La séance inachevée du fichier sera écartée sans bilan.')
+ if(restoring)return
+ if(!confirm(preview.join('\n')))return toast('Import annulé')
+ if(!canReplace())return
+ delete profile.session
+ profile.sound??=true
+ profile.history??=[]
+ const next=JSON.stringify(profile)
+ restoring=true
+ document.body.inert=true
+ try{
+  const id=await withGarden((store,old)=>{
+   if(!canReplace())throw Error()
+   const {journal,soundKey,writeLocal,restoreGarden}=gardenRules
+   const garden=restoreGarden(complete?x.garden:old,profile.history.length)
+   const id=crypto.randomUUID()
+   writeLocal(journal,JSON.stringify({id,profile:initial??null,sound:localStorage.getItem(soundKey)}))
+   writeLocal('miho',next)
+   if(complete)writeLocal(soundKey,x.gardenSound)
+   if(garden){
+    garden.rev=old?old.rev+1:0
+    gardenRules.validate(garden)
+    store.put(garden,'garden')
+   }else store.delete('garden')
+   store.put(id,'restoreId')
+   return id
+  })
+  gardenRules.recover(id)
+  if(localStorage.miho!==next||!releaseProfile)throw Error()
+  savedProfile=next
+  S=profile
+  daily=null
+  storageOK=true
+  $('#gardenFrame')?.remove()
+  home()
+  toast('Sauvegarde restaurée')
+ }catch{
+  try{
+   if(localStorage[gardenRules.journal])await withGarden()
+   if(ensureProfileCurrent())toast('Import impossible. Vérifie le stockage et l’espace disponible.')
+  }catch{readOnly('Restauration interrompue. Vérifie le stockage puis reprends ici.')}
+ }finally{restoring=false;document.body.inert=false}
 }
 openProfile()
 function statusText(s){offline=s;if($('#state'))$('#state').textContent=s}
-if(location.protocol!='file:'){statusText('Cache non confirmé · utilise le fichier autonome');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(await (await caches.open('mimosa-pages-v5')).match('./index.html'))statusText('Disponible hors ligne ✓')}).catch(()=>{})}
+if(location.protocol!='file:'){statusText('Cache non confirmé · utilise le fichier autonome');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(await (await caches.open('mimosa-pages-v6')).match('./index.html'))statusText('Disponible hors ligne ✓')}).catch(()=>{})}
 </script></html>

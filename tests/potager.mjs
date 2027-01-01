@@ -106,3 +106,17 @@ for(const delta of [
   {plots:[null,{crop:0,start:time,ready:time-1}]},
   {study:{cursor:0,balance:0,partial:[]}},{study:{cursor:0,balance:0,partial:{40:1}}}
 ]) assert.throws(()=>game.validate({...original,...delta}),JSON.stringify(delta))
+
+// Après un transfert, les anciens essais sont soldés même si le bilan raccourcit.
+for(const count of [1,8]){
+  const old={...game.fresh(time),study:{cursor:5,balance:7,partial:{0:2}}}
+  const history=Array(count).fill({i:0,total:3})
+  const imported=game.restoreGarden(old,count)
+  assert.deepEqual(imported.study,{cursor:count,balance:7,partial:{}})
+  const attempt={history,session:{i:0,attempts:{0:false}}}
+  const next=game.sync(imported,attempt)
+  assert.equal(next.study.balance,8)
+  assert.equal(game.sync(structuredClone(next),attempt).study.balance,8)
+  assert.equal(game.sync(next,{history:[...history,{i:0,total:2}]}).study.balance,9)
+  assert.equal(game.sync(old,{history:[]}),old)
+}

@@ -62,4 +62,28 @@ with sync_playwright() as pw:
     check('0 récompense')
     assert page.evaluate('localStorage.miho') == before
     print('Séance, erreur, reprise, bilan, radis et graine OK')
+    # Le même jardin suit un ancien bilan plus court, puis un plus long.
+    page.on('dialog', lambda d: d.accept())
+    for count, balance in [(5,0),(1,1),(8,2)]:
+        click('lesson')
+        frame = page.frames[-1]
+        frame.locator('#clock').wait_for()
+        frame.evaluate('''async count => {
+          settings()
+          const profile={...S,history:Array(count).fill(S.history[0])}
+          delete profile.session
+          await restore(new Blob([JSON.stringify(profile)]))
+        }''', count)
+        frame.locator('.hero .btn').first.wait_for()
+        frame.evaluate('begin(0);daily.attempts={0:true};save()')
+        check(str(balance+1)+' récompense'+('s' if balance else ''))
+        page.reload()
+        check(str(balance+1)+' récompense'+('s' if balance else ''))
+        click('lesson')
+        frame = page.frames[-1]
+        frame.locator('#clock').wait_for()
+        frame.evaluate('daily.seconds=605;finishDay()')
+        page.locator('#backGarden').click()
+        page.reload()
+        check(str(balance+1)+' récompense'+('s' if balance else ''))
     browser.close()

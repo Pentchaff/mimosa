@@ -20,7 +20,8 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     page.set_default_timeout(20000)
     run = page.evaluate
     dialogs = []
-    page.on('dialog', lambda d: dialogs.append(d.message) or d.accept())
+    cancel = False
+    page.on('dialog', lambda d: dialogs.append(d.message) or (d.dismiss() if cancel else d.accept()))
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
     page.locator('.hero .btn').first.wait_for()
     page.wait_for_function('!!navigator.serviceWorker.controller')
@@ -115,7 +116,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     page.reload()
     page.locator('.hero .btn').first.wait_for()
     assert len(dialogs) == 1 and run('S.days') == legacy['days']
-    assert snapshot()[2] == before[2]
+    assert snapshot()[2]["study"] == dict(cursor=0,balance=2,partial={})
     run("""() => {
       S.sound=false
       S.history=[{i:0,day:date(-3),seconds:601,total:3,right:2,
@@ -154,27 +155,104 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     current, _, updated = snapshot()
     assert current['days'] != profile['days'] and updated['coins'] == 20
     assert changed == dict(version=1, profile=current, garden=updated, gardenSound='off')
+    invalid = json.loads(json.dumps(exported))
+    invalid["garden"]["stock"][0] = -1
+    before = snapshot()
+    upload(invalid)
+    expect(page.locator("#msg")).to_contain_text("jardin", timeout=2000)
+    assert snapshot() == before and len(dialogs) == 1
+    # Annuler puis rouvrir la même séance, sans perdre les tentatives.
+    cancel = True
+    upload(exported)
+    expect(page.locator('#msg')).to_contain_text("annulé")
+    assert snapshot() == before and 'en pause' in dialogs[-1] and 'du fichier' in dialogs[-1]
+    assert run('resumeDay();daily.k') == before[0]['session']['k']
+    run('settings()')
+    before = snapshot()
+    cancel = False
+    # Quota après création du journal et abandon après les écritures locales.
+    for fault in [
+        """const set=Storage.prototype.setItem
+           Storage.prototype.setItem=function(k,v){
+             if(k==='miho'&&v!==this.miho)throw new DOMException('quota','QuotaExceededError')
+             return set.call(this,k,v)
+           }""",
+        """const put=IDBObjectStore.prototype.put
+           IDBObjectStore.prototype.put=function(v,k){
+             if(k==='garden')throw Error('interruption')
+             return put.call(this,v,k)
+           }"""
+    ]:
+        run('() => {'+fault+'}')
+        upload(exported)
+        expect(page.locator('#msg')).to_contain_text('Import impossible')
+        assert snapshot() == before
+        page.reload()
+        page.locator('.hero .btn').first.wait_for()
+        assert snapshot() == before
+    # Arrêt brutal avant la validation de la transaction du jardin.
+    run("""() => {
+      localStorage['mimosa.restore']=JSON.stringify({id:'aborted',profile:localStorage.miho,sound:'off'})
+      localStorage.miho='{}'
+      localStorage['mimosa.jardin.son']='on'
+    }""")
+    page.reload()
+    page.locator('.hero .btn').first.wait_for()
+    assert snapshot() == before and run("localStorage['mimosa.jardin.son']") == 'off'
+    dialogs.clear()
     upload(exported)
     page.locator('.hero .btn').first.wait_for()
     page.reload()
     page.locator('.hero .btn').first.wait_for()
-    assert len(dialogs) == 2 and not run('S.session') and run('S.notes') == legacy['notes']
+    assert len(dialogs) == 1 and not run('S.session') and run('S.notes') == legacy['notes']
     assert run('S.sound') is False
     restored, _, kept = snapshot()
     assert restored["days"] == profile["days"] and restored["cards"] == profile["cards"]
-    assert kept == updated
+    assert kept == dict(garden, rev=updated['rev']+1, study=dict(cursor=1,balance=2,partial={}))
+    assert snapshot()[2]["coins"] == 15
     run('settings()')
+    # Nouveau téléphone, puis réimport sans gain supplémentaire.
+    run("""async () => {
+      localStorage.clear()
+      await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('mimosa.potager')
+        req.onsuccess=()=>{
+          const tx=req.result.transaction('jeu','readwrite')
+          tx.objectStore('jeu').clear()
+          tx.oncomplete=resolve.bind(null,true)
+          tx.onabort=reject
+        }
+      })
+    }""")
+    page.reload()
+    page.locator('.hero .btn').first.wait_for()
+    for _ in range(2):
+        upload(exported)
+        page.locator('.hero .btn').first.wait_for()
+        page.reload()
+        page.locator('.hero .btn').first.wait_for()
+        restored, _, actual = snapshot()
+        assert restored == {k:v for k,v in profile.items() if k!='session'}
+        assert actual == dict(garden,rev=actual['rev'],study=dict(cursor=1,balance=2,partial={}))
+        assert run("localStorage['mimosa.jardin.son']") == 'off'
+    dialogs.clear()
+    run('settings()')
+    before = snapshot()
     unexpected = []
     page.on('download', lambda d: unexpected.append(d.suggested_filename))
     run("() => {indexedDB.open=()=>{throw new DOMException('Denied','SecurityError')}}")
     page.get_by_role('button', name='Exporter').click()
     expect(page.locator('#msg')).to_contain_text('Export impossible')
     assert not unexpected
+    upload(exported)
+    expect(page.locator('#msg')).to_contain_text('Import impossible')
+    assert run('[S,localStorage.miho]') == before[:2]
+    dialogs.clear()
     page.goto(Path('index.html').resolve().as_uri())
     page.locator('.hero .btn').first.wait_for()
     upload(legacy)
     page.locator('.hero .btn').first.wait_for()
-    assert len(dialogs) == 3 and run('S.days') == legacy['days']
+    assert len(dialogs) == 1 and run('S.days') == legacy['days']
     browser.close()
     server.shutdown()
     print('Refus, XP après rechargement et restauration hors ligne OK')
