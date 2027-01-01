@@ -164,3 +164,7 @@ Les deux entrées demandent explicitement la leçon du jour ou sa reprise. Le fo
 ### Sauvegarde · Validation avant import · #18
 
 Le bilan est contrôlé avant confirmation. Les anciens champs facultatifs peuvent manquer. Le contrôle du jardin reste séparé en attendant la restauration complète de #5. Vérifier avec `node tests/storage.mjs`, `node tests/potager.mjs` et `python3 tests/import.py` sur profils fictifs.
+
+### Sauvegarde · Export hors ligne · #20
+
+Un fichier JSON réunit le bilan, la séance en cours, le potager et son réglage sonore. La restauration du jardin reste à réaliser dans #5. Vérifier avec `python3 tests/import.py` sur profil fictif, à heure fixe, avec une écriture concurrente et un refus de stockage.
