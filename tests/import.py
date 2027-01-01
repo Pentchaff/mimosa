@@ -160,6 +160,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     page.locator('.hero .btn').first.wait_for()
     assert len(dialogs) == 2 and not run('S.session') and run('S.notes') == legacy['notes']
     assert run('S.sound') is False
+    restored, _, kept = snapshot()
+    assert restored["days"] == profile["days"] and restored["cards"] == profile["cards"]
+    assert kept == updated
     run('settings()')
     unexpected = []
     page.on('download', lambda d: unexpected.append(d.suggested_filename))
