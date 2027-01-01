@@ -1,7 +1,7 @@
-const key = 'mimosa-pages-v6';
+const key = 'mimosa-pages-v7';
 const files = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './docs/jardin/index.html', './docs/jardin/jardin.svg?v=2', './docs/jardin/atelier.css?v=9',
-  './docs/jardin/sons.js', './docs/jardin/potager.js?v=11', './docs/jardin/atelier.js?v=12'];
+  './docs/jardin/sons.js', './docs/jardin/potager.js?v=12', './docs/jardin/atelier.js?v=12'];
 const urls = files.map(path => new URL(path, self.registration.scope).href);
 self.oninstall = event => event.waitUntil(
   caches.open(key).then(cache => cache.addAll(files)).then(() => self.skipWaiting())

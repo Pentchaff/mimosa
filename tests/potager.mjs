@@ -120,3 +120,27 @@ for(const count of [1,8]){
   assert.equal(game.sync(next,{history:[...history,{i:0,total:2}]}).study.balance,9)
   assert.equal(game.sync(old,{history:[]}),old)
 }
+
+// Le journal tient tout juste. Le profil plus court libère la place pour le son.
+// En cas d'abandon, le rétablissement doit tenir dans le même quota.
+{
+  const profile=JSON.stringify({notes:{0:'exemple de note fictive'}})
+  const journal=JSON.stringify({id:'interrompu',profile,sound:null})
+  const values=new Map([[game.journal,journal],['miho',profile]])
+  const size=entries=>Array.from(entries,([k,v])=>k.length+v.length).reduce((a,b)=>a+b,0)
+  const quota=size(values)
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:key=>values.get(key)??null,
+    removeItem:key=>values.delete(key),
+    setItem(key,value){
+      if(size(new Map(values).set(key,value))>quota)throw new DOMException('Quota','QuotaExceededError')
+      values.set(key,value)
+    }
+  }})
+  try{
+    game.writeLocal('miho','{}')
+    game.writeLocal(game.soundKey,'off')
+    game.recover('précédent')
+    assert.deepEqual(values,new Map([['miho',profile]]))
+  }finally{delete globalThis.localStorage}
+}

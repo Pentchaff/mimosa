@@ -172,3 +172,5 @@ Un fichier JSON réunit le bilan, la séance en cours, le potager et son réglag
 ### Sauvegarde · Restauration et gains · #5, #21 et #22
 
 Depuis les réglages, vérifier le sort du jardin et des séances avant confirmation. Le [journal de restauration](technique/README.md#ancienne-sauvegarde) permet de reprendre après interruption. Le premier nouvel essai rapporte immédiatement. Contrôles sur profils fictifs dans `tests/import.py`, `tests/potager.mjs`, `tests/onglets.py`, `tests/navigation.py` et `tests/integration.py`. Publication à confirmer.
+
+**Complément #21 · Quota.** Après interruption, rétablir le son avant le profil pour libérer la place prise par un nouveau réglage. Le test `tests/potager.mjs` simule un quota atteint dès la création du journal. `tests/import.py` contrôle l’annulation après la première étape puis ferme et rouvre l’onglet hors ligne après import.

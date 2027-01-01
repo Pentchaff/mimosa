@@ -16,7 +16,8 @@ class Handler(SimpleHTTPRequestHandler):
 with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(args=['--disable-gpu'], executable_path=os.getenv('CHROMIUM'))
-    page = browser.new_page()
+    context = browser.new_context()
+    page = context.new_page()
     page.set_default_timeout(20000)
     run = page.evaluate
     dialogs = []
@@ -122,10 +123,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
       S.history=[{i:0,day:date(-3),seconds:601,total:3,right:2,
         observations:[{day:date(-3),format:'ear',skill:'hear',id:'w0',help:false,first:false,last:true}]}]
       begin(1)
+      advance()
       settings()
     }""")
     profile, _, garden = snapshot()
-    assert profile['session']['recalls']
+    assert profile['session']['recalls'] and profile['session']['k'] > 0
     exported = download_backup()
     assert exported == dict(version=1, profile=profile, garden=garden, gardenSound='off')
     # Une écriture déjà en file modifie le jardin et les XP pendant le clic.
@@ -229,7 +231,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright()
     for _ in range(2):
         upload(exported)
         page.locator('.hero .btn').first.wait_for()
-        page.reload()
+        url = page.url
+        page.close()
+        page = context.new_page()
+        run = page.evaluate
+        page.on('dialog', lambda d: dialogs.append(d.message) or d.accept())
+        page.clock.set_fixed_time("2026-05-10T12:00:00Z")
+        page.goto(url)
         page.locator('.hero .btn').first.wait_for()
         restored, _, actual = snapshot()
         assert restored == {k:v for k,v in profile.items() if k!='session'}

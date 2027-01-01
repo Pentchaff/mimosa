@@ -165,8 +165,9 @@ const potager=(()=>{
     if(!raw)return
     const old=JSON.parse(raw)
     if(old.id!==token){
-      writeLocal('miho',old.profile)
+      // Annuler dans l’ordre inverse pour ne jamais dépasser le quota initial.
       writeLocal(soundKey,old.sound)
+      writeLocal('miho',old.profile)
     }
     writeLocal(journal,null)
   }
