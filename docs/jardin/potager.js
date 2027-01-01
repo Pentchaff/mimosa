@@ -148,6 +148,28 @@ const potager=(()=>{
     s.rev++
     return validate(s)
   }
-  return {menu,order,names,jp,minutes,recipes,day,apply,fresh,validate,sync}
+  function restoreGarden(garden,cursor){
+    if(!garden)return null
+    return validate({...garden,study:{cursor,balance:garden.study?.balance??0,partial:{}}})
+  }
+  const journal='mimosa.restore',soundKey='mimosa.jardin.son'
+  function writeLocal(key,value){
+    if(value===null)localStorage.removeItem(key)
+    else localStorage.setItem(key,value)
+    require(localStorage.getItem(key)===value)
+  }
+  // Sous transaction exclusive, le jeton confirme que le jardin a été écrit.
+  // Sinon les anciennes valeurs restent disponibles, même après fermeture.
+  function recover(token){
+    const raw=localStorage.getItem(journal)
+    if(!raw)return
+    const old=JSON.parse(raw)
+    if(old.id!==token){
+      writeLocal('miho',old.profile)
+      writeLocal(soundKey,old.sound)
+    }
+    writeLocal(journal,null)
+  }
+  return {restoreGarden,journal,soundKey,writeLocal,recover,menu,order,names,jp,minutes,recipes,day,apply,fresh,validate,sync}
 })()
 if(typeof module!=='undefined')module.exports=potager

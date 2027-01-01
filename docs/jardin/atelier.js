@@ -29,7 +29,7 @@ const dishes=[
  '<path d="M-22 4Q-9-30 22-5Q13 27-22 4" fill="#f6ad30"/><path d="M-20 1Q-6-21 21-6Q3 10-20 1" fill="#ffdc57"/>'+use('leaf',2,-2,.45)
 ]
 byId('cultures').innerHTML=icons.map((v,i)=>`<g id="food${i}">${v}</g>`).join('')+dishes.map((v,i)=>`<g id="meal${i}">${plate+v}</g>`).join('')
-// Une transaction relit la révision avant de modifier le stock. Lecture seule de miho.
+// Une transaction relit la révision avant de modifier le stock. Lecture seule de miho hors récupération après interruption.
 let db,state,view='garden',selected=0,busy=false,message='',quiz=null
 const openDB=new Promise((resolve,reject)=>{
   const req=indexedDB.open('mimosa.potager',1)
@@ -46,10 +46,14 @@ function readProfile(){
 }
 function transaction(action){
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction('jeu','readwrite'),store=tx.objectStore('jeu'),req=store.get('garden')
+    const tx=db.transaction('jeu','readwrite'),store=tx.objectStore('jeu'),token=store.get('restoreId'),req=store.get('garden')
     let result
     req.onsuccess=()=>{
       try{
+        if(localStorage.getItem(potager.journal)){
+          potager.recover(token.result)
+          reloadSound()
+        }
         const old=req.result,now=Date.now()
         if(old)validate(old)
         if(action?.type==='unlock'){
@@ -317,7 +321,7 @@ lesson.onclose=async()=>{
   // Conserver le formulaire uniquement pendant une séance en cours.
   if(frame?.contentWindow.pauseGardenLesson?.())pausedProfile=localStorage.getItem('miho')
   else frame?.remove()
-  try{await refresh();go(state.study?.balance?'rewards':'garden')}catch{warning()}
+  try{await refresh();if(!state)return location.reload();go(state.study?.balance?'rewards':'garden')}catch{warning()}
 }
 document.querySelector('footer a').onclick=e=>{
   if(state&&!e.ctrlKey&&!e.metaKey){e.preventDefault();study()}
@@ -327,6 +331,7 @@ async function reconcile(){
   const rev=state.rev,previousPlate=state.plate
   try{
     await refresh()
+    if(!state)return location.reload()
     if(lesson.open)byId('earned').textContent=balance()
     else if(!root.hidden&&state.rev!==rev){
       if(view==='plate'&&state.plate!==previousPlate)go('garden')
@@ -334,7 +339,13 @@ async function reconcile(){
     }
   }catch{warning()}
 }
-window.addEventListener('storage',e=>{if(e.key==='miho')reconcile()})
+window.addEventListener('storage',e=>{
+  if(e.key===potager.journal&&!e.newValue){
+    reloadSound()
+    if(!state&&!lesson.open)return location.reload()
+    reconcile()
+  }else if(e.key==='miho')reconcile()
+})
 window.addEventListener('pageshow',reconcile)
 window.refreshGarden=reconcile
 function render(){
