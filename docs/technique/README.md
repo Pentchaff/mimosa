@@ -14,9 +14,9 @@ L’[architecture proposée](../architecture.md) décrit une cible. Le [converti
 
 ## Jardin et cache
 
-Le [jardin](../jardin/index.html) garde le son dans `localStorage["mimosa.jardin.son"]`. Il lit `miho` sans y écrire. [atelier.js](../jardin/atelier.js) applique les mutations dans IndexedDB, base `mimosa.potager`, magasin `jeu`, clé `garden`. Conserver les indices du catalogue et des épisodes. Dans [potager.js](../jardin/potager.js), `sync` rapproche les essais de la séance et l’historique au bilan pour éviter de récompenser deux fois le même travail.
+Le [jardin](../jardin/index.html) garde le son dans `localStorage["mimosa.jardin.son"]`. Il lit `miho` sans y écrire. [atelier.js](../jardin/atelier.js) applique les mutations dans IndexedDB, base `mimosa.potager`, magasin `jeu`, clé `garden`. Préserver les [indices et règles de synchronisation](../gameplay/README.md#vérifier-une-récolte-après-reprise).
 
-Pour les [deux entrées](../qa/README.md#deux-entrées-du-jardin), garder les cadres sur la même origine et les chemins relatifs sous `/mimosa/`. [sw.js](../../sw.js) précache `files`, puis privilégie le réseau avec repli sur le cache. Aligner chemins et paramètres de version avec le HTML du jardin. Synchroniser la clé de cache avec le contrôle en fin d’index principal à chaque changement de clé.
+Pour l’installation, vérifier [le manifeste](../../manifest.webmanifest) et ses icônes. Ajouter chaque ressource hors ligne à `files` avec un chemin relatif. Vérifier l’enregistrement du service worker en fin d’index principal. Pour les [deux entrées](../qa/README.md#deux-entrées-du-jardin), garder les cadres sur la même origine et les chemins relatifs sous `/mimosa/`. [sw.js](../../sw.js) précache `files`, puis privilégie le réseau avec repli sur le cache. Aligner chemins et paramètres de version avec le HTML du jardin. Synchroniser la clé de cache avec le contrôle en fin d’index principal à chaque changement de clé.
 
 ## Publication
 

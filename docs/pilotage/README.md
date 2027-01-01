@@ -2,10 +2,10 @@
 
 Depuis la [carte des tâches](../../CONTEXT.md), partir du comportement signalé. Résumer le problème sans nom, réponse personnelle ni sauvegarde.
 
-1. Retrouver le [lot et son état](../roadmap.md#premier-jalon--une-commande-jouable). Lire aussi les contrôles datés du lot pour distinguer ce qui a été testé de ce qui reste ouvert. Consulter les [priorités P1](../roadmap.md#p1--équilibrage-et-parcours-a2--b2) pour la suite.
+1. Distinguer les fonctions prévues de celles présentes dans le code. À la livraison, mettre à jour l’état du lot avec ses contrôles et la référence du changement. Retrouver le [lot et son état](../roadmap.md#premier-jalon--une-commande-jouable). Lire aussi les contrôles datés du lot pour distinguer ce qui a été testé de ce qui reste ouvert. Consulter les [priorités P1](../roadmap.md#p1--équilibrage-et-parcours-a2--b2) pour la suite.
 2. Relier le retour au [journal de décision](../roadmap.md#journal-de-décision) ou au choix documenté dans le lot. Suivre les [conventions de décision](../agents/domain.md). Indiquer explicitement si la décision reste à prendre.
 3. Rechercher le ticket et la revue selon les [conventions GitHub](../agents/issue-tracker.md). Vérifier l’état ouvert ou fermé et les [libellés de triage](../agents/triage-labels.md). Relier les travaux au commit et au test correspondant.
-4. Pour confirmer une [publication](../../AGENTS.md#travaux-du-premier-jalon), consigner l’URL, la date et le résultat d’une interaction sur la version en ligne. Sans cette preuve, laisser la publication à confirmer.
+4. Pour confirmer une [publication](../technique/README.md#publication), consigner l’URL, la date et le résultat d’une interaction sur la version en ligne. Sans cette preuve, laisser la publication à confirmer.
 
 ## Exemple · Jardin silencieux sur Safari
 
