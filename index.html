@@ -573,8 +573,9 @@ const potager=(()=>{
     if(!raw)return
     const old=JSON.parse(raw)
     if(old.id!==token){
-      writeLocal('miho',old.profile)
+      // Annuler dans l’ordre inverse pour ne jamais dépasser le quota initial.
       writeLocal(soundKey,old.sound)
+      writeLocal('miho',old.profile)
     }
     writeLocal(journal,null)
   }
@@ -1187,7 +1188,7 @@ async function restore(f){
  try{validateBackup(profile)}
  catch(error){return toast('Import refusé · '+error.message)}
  const preview=['Remplacer la progression et les réglages de la leçon ?',
-  complete?(x.garden?'Le jardin et ses sons seront remplacés.':'Cette copie sans jardin effacera le jardin actuel et remplacera ses réglages sonores.'):'Ancien bilan · Le jardin et ses sons seront conservés.']
+  complete?(x.garden?'Le jardin et ses sons seront remplacés.':'Cette copie sans jardin effacera le jardin actuel et remplacera ses réglages sonores.'):'Ancien bilan · Le jardin sera conservé. Sans réglage sonore propre, il suivra les sons de la leçon importée.']
  if(S.session)preview.push('La séance en pause sur cet appareil sera supprimée sans bilan.')
  if(profile.session)preview.push('La séance inachevée du fichier sera écartée sans bilan.')
  if(restoring)return
@@ -1234,5 +1235,5 @@ async function restore(f){
 }
 openProfile()
 function statusText(s){offline=s;if($('#state'))$('#state').textContent=s}
-if(location.protocol!='file:'){statusText('Cache non confirmé · utilise le fichier autonome');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(await (await caches.open('mimosa-pages-v6')).match('./index.html'))statusText('Disponible hors ligne ✓')}).catch(()=>{})}
+if(location.protocol!='file:'){statusText('Cache non confirmé · utilise le fichier autonome');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(await (await caches.open('mimosa-pages-v7')).match('./index.html'))statusText('Disponible hors ligne ✓')}).catch(()=>{})}
 </script></html>
